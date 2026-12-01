@@ -104,7 +104,7 @@ textarea.inp{min-height:80px;resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-01.3";
+const APP_VERSION="2026-12-01.4";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -199,7 +199,7 @@ function shell(){
    +'<button class="fab" id="add">+ مورد جديد</button>';
   setSync(S.net);
   $("#q").addEventListener("input",e=>{S.q=e.target.value.trim();renderList();});
-  $("#add").onclick=quickAdd; $("#csv").onclick=exportCsv; $("#refresh").onclick=async()=>{toast("جارٍ التحديث…");await load();render();};
+  $("#add").onclick=newSupplier; $("#csv").onclick=exportCsv; $("#refresh").onclick=async()=>{toast("جارٍ التحديث…");await load();render();};
   $("#more").onclick=openMenu; instBanner();
   $("#inst").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.inst)doInstall();if(b.dataset.instx){LS.set(IK,1);instBanner();toast("يمكنك التثبيت لاحقاً من زر ⋯ أعلى الشاشة");}});
   $("#chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;S.f=b.dataset.f;render();});
@@ -267,70 +267,31 @@ function openSheet(title,body,mount,right){
   $("#sh-x").onclick=closeSheet; $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeSheet();});
   document.body.style.overflow="hidden"; mount&&mount($("#sb"));
 }
-function closeSheet(){if(saveT&&S.cur){clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));} /* never lose the last keystrokes when the card is closed quickly */
-  $("#sheet").innerHTML="";document.body.style.overflow="";S.cur=null;if(S.loaded)render();}
+function closeSheet(){if(saveT&&S.cur&&!(S.isNew&&!S.cur.name.trim())){clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));} /* never lose the last keystrokes when the card is closed quickly */
+  $("#sheet").innerHTML="";document.body.style.overflow="";S.cur=null;S.isNew=false;if(S.loaded)render();}
 function dupOf(name,phone,skip){const n=normName(name),p=normPhone(phone);return alive().find(r=>r.id!==skip&&((p.length>=9&&(r.phones||[]).concat((r.staff||[]).map(s=>s.phone)).some(x=>normPhone(x)===p))||(n.length>2&&normName(r.name)===n)));}
 function missing(r){
   const m=[]; if(!r.stype)m.push("النوع"); if(!(r.makes||[]).length)m.push("الماركات"); if(r.stype!=="agent"&&!r.origin)m.push("نوع القطع");
   if(!(r.phones||[]).map(normPhone).filter(Boolean).length)m.push("الجوال"); if(r.lat==null||r.lng==null)m.push("الموقع"); return m;
 }
 const phoneBad=v=>{const p=normPhone(v);return !!p&&!/^0\d{9}$/.test(p);};
-function quickAdd(){
-  let pos=null, st="", og="", br=new Set(), showAll=false, busy=false;
-  const chipsAll=BRANDS.map(b=>'<button data-b="'+esc(b)+'">'+esc(b)+'</button>').join("");
-  openSheet("مورد جديد",'<div class="grp">'
-   +'<input class="inp" id="qa-n" placeholder="اسم المنشأة" autocomplete="off" enterkeyhint="next" style="font-size:18px;padding:13px 12px">'
-   +'<div class="seg stp big" id="qa-t" style="margin-top:12px"><button data-v="agent" class="agent">وكيل أساسي</button><button data-v="wholesale" class="wholesale">تاجر جملة</button><button data-v="retail" class="retail">تاجر مفرق</button></div>'
-   +'<div id="qa-og" hidden><div class="lbl" style="margin-top:12px">نوع القطع</div><div class="seg big" id="qa-o"><button data-v="orig">أصلي</button><button data-v="alt">تجاري درجة أولى</button><button data-v="both">الاثنين</button></div></div>'
-   +'<div class="lbl" style="margin-top:12px">ماركات السيارات</div><input class="inp" id="qa-bs" type="search" placeholder="🔍 ابحث عن ماركة: تويوتا، تسلا، جيلي…" autocomplete="off">'
-   +'<div class="pick" id="qa-b" style="margin-top:8px">'+chipsAll+'</div><button class="btn" id="qa-all" style="margin-top:6px;padding:7px 12px;font-size:14px">كل الماركات</button>'
-   +'<input class="inp" id="qa-p" type="tel" inputmode="tel" dir="ltr" placeholder="رقم الجوال 05xxxxxxxx" enterkeyhint="done" style="margin-top:12px;font-size:18px;padding:13px 12px">'
-   +'<div class="err" id="qa-pe" hidden>الرقم غير مكتمل: يجب أن يكون 10 أرقام</div><div id="qa-dup"></div>'
-   +'<div class="loc" id="qa-ls" style="margin-top:10px">📍 جارٍ تحديد الموقع…</div></div>'
-   +'<button class="btn p w" style="margin-top:14px;padding:14px;font-size:17px" id="qa-s">حفظ</button>',
-   root=>{
-     const ls=$("#qa-ls");
-     const get=()=>{ls.textContent="📍 جارٍ تحديد الموقع…";pos=null;locate(p=>{pos=p;ls.innerHTML=(p.acc<=60?"📍 تم تحديد الموقع ✓":"📍 تم التحديد لكن الدقة ضعيفة")+" · الدقة "+p.acc+" م"+(p.acc>60?' <button class="btn" id="qa-re">إعادة</button>':"");const re=$("#qa-re");if(re)re.onclick=get;},()=>{ls.innerHTML='📍 لم يُلتقط الموقع <button class="btn" id="qa-re">حاول مرة أخرى</button>';const re=$("#qa-re");if(re)re.onclick=get;});};
-     get();
-     const chk=()=>{const ph=normPhone($("#qa-p").value),d=dupOf($("#qa-n").value,$("#qa-p").value);$("#qa-pe").hidden=!phoneBad($("#qa-p").value);
-       $("#qa-dup").innerHTML=d?'<div class="warn">مسجّل مسبقاً بنفس '+(ph&&(d.phones||[]).some(x=>normPhone(x)===ph)?"الرقم":"الاسم")+': <b>'+esc(d.name)+'</b> <button class="btn" data-open="'+esc(d.id)+'">افتحه</button></div>':"";};
-     $("#qa-n").addEventListener("input",chk);$("#qa-p").addEventListener("input",chk);
-     /* brands: the search looks through all of them; without a search only the common ones and the chosen ones show */
-     const paint=()=>{root.querySelectorAll("#qa-t button").forEach(b=>b.classList.toggle("on",b.dataset.v===st));root.querySelectorAll("#qa-o button").forEach(b=>b.classList.toggle("on",b.dataset.v===og));
-       $("#qa-og").hidden=!st||st==="agent"; const q=normName($("#qa-bs").value);
-       root.querySelectorAll("#qa-b button").forEach(b=>{const n=b.dataset.b,on=br.has(n);b.classList.toggle("on",on);b.hidden=q?!normName(n).includes(q):!(showAll||on||TOPB.includes(n));});
-       $("#qa-all").textContent=showAll?"إخفاء الباقي":"كل الماركات ("+BRANDS.length+")";};
-     $("#qa-bs").addEventListener("input",paint);
-     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-       if(b.dataset.open){openSup(b.dataset.open);return;}
-       if(b.closest("#qa-t")){st=st===b.dataset.v?"":b.dataset.v;if(st==="agent")og="orig";else if(og==="orig"&&!root._ogUser)og="";paint();return;}
-       if(b.closest("#qa-o")){og=og===b.dataset.v?"":b.dataset.v;root._ogUser=true;paint();return;}
-       if(b.id==="qa-all"){showAll=!showAll;paint();return;}
-       if(b.dataset.b){br.has(b.dataset.b)?br.delete(b.dataset.b):br.add(b.dataset.b);paint();return;}
-     });
-     const save=()=>{
-       if(busy)return; const name=$("#qa-n").value.trim(),ph=normPhone($("#qa-p").value);
-       if(!name){toast("اكتب اسم المنشأة");$("#qa-n").focus();return;}
-       if(phoneBad($("#qa-p").value)){toast("رقم الجوال غير مكتمل");$("#qa-p").focus();return;}
-       busy=true;
-       const r={id:uuid(),name,stype:st,phones:ph?[ph]:[],staff:[],area:"",map_url:pos?"https://maps.google.com/?q="+pos.lat+","+pos.lng:"",lat:pos?pos.lat:null,lng:pos?pos.lng:null,
-         makes:[...br].map(b=>({brand:b,from:null,to:null})),cats:[],origin:st==="agent"?"orig":og,avail:null,tech:null,account:"",credit:"",credit_days:null,vat:null,survey:"todo",notes:"",seed:null,source:"field",deleted:false,created_by:S.email,created_at:new Date().toISOString()};
-       put(r); const m=missing(r); closeSheet(); toast("حُفظ ✓"+(m.length?" · ينقصه: "+m.join("، "):""));
-     };
-     $("#qa-s").onclick=save;
-     $("#qa-n").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#qa-p").focus();}});
-     $("#qa-p").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();save();}});
-     paint(); $("#qa-n").focus();
-   });
+function newSupplier(){
+  /* no separate quick window: the full form opens straight away. The record is kept only once it has a name, and a supplier added by hand is, by definition, already surveyed. */
+  const r={id:uuid(),name:"",stype:"",phones:[],staff:[],area:"",map_url:"",lat:null,lng:null,makes:[],cats:[],origin:"",avail:null,tech:null,account:"",credit:"",credit_days:null,vat:null,survey:"done",notes:"",seed:null,source:"field",deleted:false,created_by:S.email,created_at:new Date().toISOString()};
+  S.cur=r; S.isNew=true; S.bq="";
+  openSheet("مورد جديد",'<div id="ed"></div>',()=>{drawEd(); const n=$('[data-f="name"]'); if(n)n.focus();
+    locate(p=>{ if(!S.cur||S.cur.id!==r.id||r.lat!=null) return; r.lat=p.lat;r.lng=p.lng;r.map_url="https://maps.google.com/?q="+p.lat+","+p.lng;
+      const el=$("#locline"); if(el) el.textContent="تم التقاط الموقع تلقائياً ✓ (الدقة "+p.acc+" م)"; change(()=>{}); },()=>{});
+  },'<span style="width:44px"></span>');
 }
 
 /* ---------- full card: every change saves itself ---------- */
 function openSup(id){
-  const r0=S.list.get(id); if(!r0) return; S.cur=JSON.parse(JSON.stringify(r0));
+  const r0=S.list.get(id); if(!r0) return; S.cur=JSON.parse(JSON.stringify(r0)); S.isNew=false;
   openSheet(esc(r0.name),'<div id="ed"></div>',()=>drawEd(),'<span style="width:44px"></span>');
 }
 let saveT;
-function change(fn,redraw){const r=S.cur;if(!r)return;fn(r);clearTimeout(saveT);const s=$("#saved");if(s)s.textContent="…";saveT=setTimeout(()=>{saveT=null;if(!S.cur)return;put(JSON.parse(JSON.stringify(S.cur)));const s2=$("#saved");if(s2)s2.textContent="محفوظ ✓"+(navigator.onLine===false?" على الجهاز":"");},350);if(redraw)drawEd();}
+function change(fn,redraw){const r=S.cur;if(!r)return;fn(r);clearTimeout(saveT);const s=$("#saved");if(s)s.textContent="…";saveT=setTimeout(()=>{saveT=null;if(!S.cur||(S.isNew&&!S.cur.name.trim()))return;put(JSON.parse(JSON.stringify(S.cur)));const s2=$("#saved");if(s2)s2.textContent="محفوظ ✓"+(navigator.onLine===false?" على الجهاز":"");},350);if(redraw)drawEd();}
 function seg(f,opts,cls){const v=S.cur[f]||"";return '<div class="seg'+(cls?" "+cls:"")+'" data-seg="'+f+'">'+opts.map(([k,t,c])=>'<button data-v="'+k+'" class="'+(c||"")+(v===k?" on":"")+'">'+t+'</button>').join("")+'</div>';}
 function starRow(f){const v=S.cur[f]||0;return '<div class="stars" data-star="'+f+'">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(i<=v?"on":"")+'" aria-label="'+i+'">★</button>').join("")+'</div>';}
 function seedHTML(s){
@@ -347,13 +308,13 @@ function drawEd(){
   let h='<div class="saved" id="saved"></div>';
   h+='<div class="grp">'+seg("survey",[["todo","لم يُحصر بعد"],["done","تم الحصر ✓","yes"]],"c")+'</div>';
   h+='<div class="gt">نوع المورد</div><div class="grp">'+seg("stype",[["agent","وكيل أساسي","agent"],["wholesale","تاجر جملة","wholesale"],["retail","تاجر مفرق","retail"]],"big")+'</div>';
-  h+='<div class="gt">المنشأة</div><div class="grp"><div class="lbl">الاسم</div><input class="inp" data-f="name" value="'+esc(r.name)+'">'
+  h+='<div class="gt">المنشأة</div><div class="grp"><div class="lbl">الاسم</div><input class="inp" data-f="name" value="'+esc(r.name)+'" placeholder="اسم المنشأة" autocomplete="off"><div id="dupn"></div>'
     +'<div class="lbl">المنطقة / الشارع</div><input class="inp" data-f="area" value="'+esc(r.area||"")+'" placeholder="مثال: الصناعية الجديدة، شارع ...">'
     +'<div class="lbl">أرقام الجوال</div>'+((r.phones||[]).map((p,i)=>'<div class="row2" style="margin-top:6px"><input class="inp" type="tel" dir="ltr" data-ph="'+i+'" value="'+esc(p)+'"><a class="btn" href="tel:'+esc(normPhone(p))+'">اتصال</a>'+(waNum(p)?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+waNum(p)+'">واتساب</a>':'')+'<button class="btn d" data-delph="'+i+'">حذف</button></div>').join(""))
     +'<button class="btn" style="margin-top:8px" data-addph="1">+ رقم آخر</button><div id="dupw"></div></div>';
   const hasLoc=r.lat!=null&&r.lng!=null;
   h+='<div class="gt">الموقع</div><div class="grp"><div class="row2"><button class="btn w p" data-loc="1">📍 '+(hasLoc?"تحديث الموقع من مكاني الآن":"التقط موقعي الآن")+'</button><a class="btn" target="_blank" rel="noopener" href="'+esc(mapHref(r))+'">فتح الخريطة</a></div>'
-    +'<div class="loc">'+(hasLoc?"محفوظ: "+r.lat+", "+r.lng:"لا يوجد موقع محفوظ بعد")+'</div><div class="lbl">أو الصق رابط جوجل ماب</div><input class="inp" dir="ltr" data-f="map_url" value="'+esc(r.map_url||"")+'" placeholder="https://maps.app.goo.gl/..."></div>';
+    +'<div class="loc" id="locline">'+(hasLoc?"محفوظ: "+r.lat+", "+r.lng:"لا يوجد موقع محفوظ بعد")+'</div><div class="lbl">أو الصق رابط جوجل ماب</div><input class="inp" dir="ltr" data-f="map_url" value="'+esc(r.map_url||"")+'" placeholder="https://maps.app.goo.gl/..."></div>';
   h+='<div class="gt">الموظفون <span style="font-weight:400">('+(r.staff||[]).length+')</span></div><div class="grp">'+((r.staff||[]).map((s,i)=>'<div class="st"><div class="row2"><input class="inp" data-sf="name" data-si="'+i+'" value="'+esc(s.name||"")+'" placeholder="الاسم"><button class="x" data-delst="'+i+'" aria-label="حذف">×</button></div>'
       +'<div class="row2"><input class="inp" data-sf="role" data-si="'+i+'" value="'+esc(s.role||"")+'" placeholder="الدور: مالك، مدير، بائع، محاسب"><input class="inp" type="tel" dir="ltr" data-sf="phone" data-si="'+i+'" value="'+esc(s.phone||"")+'" placeholder="05xxxxxxxx"></div>'
       +(normPhone(s.phone)?'<div class="row2"><a class="btn" href="tel:'+esc(normPhone(s.phone))+'">اتصال</a>'+(waNum(s.phone)?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+waNum(s.phone)+'">واتساب</a>':'')+'</div>':'')+'</div>').join(""))
@@ -383,15 +344,15 @@ function wire(ed){
     if(t.dataset.bs!=null){S.bq=t.value;const sel=new Set((r.makes||[]).map(m=>m.brand));document.querySelectorAll("[data-pick=makes] button[data-v]").forEach(x=>{x.hidden=!visB(x.dataset.v,sel);});return;}
     if(t.dataset.f){const f=t.dataset.f;change(x=>{if(f==="credit_days")x[f]=t.value===""?null:Math.max(0,parseInt(t.value,10)||0);else x[f]=t.value;
       if(f==="map_url"){const p=parseMap(t.value);if(p){x.lat=p.lat;x.lng=p.lng;}}});
-      if(f==="name"){$(".shead h2").textContent=t.value;}
+      if(f==="name"){$(".shead h2").textContent=t.value.trim()||(S.isNew?"مورد جديد":"");const d=dupOf(t.value,"",r.id);$("#dupn").innerHTML=d?'<div class="warn">يوجد مورد مسجّل بنفس الاسم: <b>'+esc(d.name)+'</b></div>':"";}
       return;}
     if(t.dataset.ph!=null){change(x=>{x.phones[+t.dataset.ph]=t.value.trim();});const d=dupOf("",t.value,r.id);$("#dupw").innerHTML=d?'<div class="warn">هذا الرقم مسجّل أيضاً لـ <b>'+esc(d.name)+'</b></div>':"";return;}
     if(t.dataset.sf){change(x=>{x.staff[+t.dataset.si][t.dataset.sf]=t.value;});return;}
     if(t.dataset.my){change(x=>{const v=t.value===""?null:parseInt(t.value,10)||null;x.makes[+t.dataset.mi][t.dataset.my]=v;});return;}
   });
-  ed.addEventListener("change",e=>{const t=e.target;if(t.dataset.ph!=null)change(x=>{x.phones[+t.dataset.ph]=normPhone(t.value);},true);if(t.dataset.sf==="phone")change(()=>{},true);});
+  ed.addEventListener("change",e=>{const t=e.target;if(t.dataset.ph!=null){change(x=>{x.phones[+t.dataset.ph]=normPhone(t.value);},true);if(phoneBad(t.value))toast("رقم الجوال غير مكتمل: يجب أن يكون 10 أرقام");}if(t.dataset.sf==="phone")change(()=>{},true);});
   ed.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=S.cur;
-    if(b.dataset.done){closeSheet();toast("حُفظ ✓");return;}
+    if(b.dataset.done){if(S.isNew&&!r.name.trim()){toast("اكتب اسم المنشأة");const n=$('[data-f="name"]');if(n)n.focus();return;}const m=missing(r);closeSheet();toast("حُفظ ✓"+(m.length?" · ينقصه: "+m.join("، "):""));return;}
     if(b.dataset.allb){S.allb=!S.allb;drawEd();return;} /* before the brand picker: this button sits inside it */
     const sg=b.closest("[data-seg]"); if(sg){const f=sg.dataset.seg,v=b.dataset.v;change(x=>{x[f]=x[f]===v&&f!=="survey"?"":v;if(f==="stype"&&x.stype==="agent")x.origin="orig";if(f==="credit"&&x.credit!=="yes"&&x.credit!=="wait")x.credit_days=null;},true);return;}
     const sgb=b.closest("[data-segb]"); if(sgb){const f=sgb.dataset.segb,v=b.dataset.v==="1";change(x=>{x[f]=x[f]===v?null:v;},true);return;}
