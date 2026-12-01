@@ -104,7 +104,7 @@ textarea.inp{min-height:80px;resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-01.4";
+const APP_VERSION="2026-12-01.5";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -331,7 +331,7 @@ function drawEd(){
   h+='<div class="gt">الحساب والدفع</div><div class="grp"><div class="lbl">هل لنا حساب عنده؟</div>'+seg("account",[["open","مفتوح","yes"],["opening","قيد الفتح","wait"],["none","لا يوجد","no"]],"c")
     +'<div class="lbl">التعامل الآجل</div>'+seg("credit",[["yes","يقبل","yes"],["wait","قيد التفاوض","wait"],["no","لا يقبل","no"]],"c")
     +(r.credit==="yes"||r.credit==="wait"?'<div class="lbl">مدة الآجل (يوم)</div><input class="inp" type="number" inputmode="numeric" min="0" max="365" data-f="credit_days" value="'+esc(r.credit_days==null?"":r.credit_days)+'" placeholder="مثال: 30">':'')
-    +'<div class="lbl">فاتورة ضريبية</div><div class="seg c" data-segb="vat"><button data-v="1" class="yes'+(r.vat===true?" on":"")+'">يصدر</button><button data-v="0" class="no'+(r.vat===false?" on":"")+'">لا يصدر</button></div></div>';
+    +'</div>';
   h+='<div class="gt">ملاحظات</div><div class="grp"><textarea class="inp" data-f="notes" placeholder="أسعاره، سرعة توفيره، أوقات الدوام، أي شيء يهمك">'+esc(r.notes||"")+'</textarea></div>';
   h+=seedHTML(r.seed);
   h+='<div class="info" style="margin-top:14px;text-align:center">'+(r.updated_at?'آخر تعديل '+esc(new Date(r.updated_at).toLocaleString("ar-SA"))+(r.updated_by?' · '+esc(r.updated_by):''):'')+'</div>'
@@ -412,10 +412,10 @@ function openMenu(){
 
 /* ---------- export ---------- */
 function exportCsv(){
-  const head=["الاسم","نوع المورد","الحالة","المنطقة","الأرقام","الموظفون","الماركات","الفئات","نوع القطع","توافر القطع","التعاون التقني","الحساب","الآجل","مدة الآجل","فاتورة ضريبية","الموقع","ملاحظات","آخر تعديل"];
+  const head=["الاسم","نوع المورد","الحالة","المنطقة","الأرقام","الموظفون","الماركات","الفئات","نوع القطع","توافر القطع","التعاون التقني","الحساب","الآجل","مدة الآجل","الموقع","ملاحظات","آخر تعديل"];
   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   const rows=alive().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(r=>[r.name,STYPE[r.stype]||"",r.survey==="done"?"تم الحصر":"لم يُحصر",r.area,(r.phones||[]).join(" / "),(r.staff||[]).map(s=>[s.name,s.role,s.phone].filter(Boolean).join(" - ")).join(" | "),
-    (r.makes||[]).map(m=>m.brand+(m.from||m.to?" "+(m.from||"")+"-"+(m.to||""):"")).join("، "),(r.cats||[]).map(c=>CAT[c]||c).join("، "),ORIGIN[r.origin]||"",r.avail||"",r.tech||"",ACCOUNT[r.account]||"",CREDIT[r.credit]||"",r.credit_days||"",r.vat==null?"":r.vat?"نعم":"لا",mapHref(r),r.notes,r.updated_at?r.updated_at.slice(0,10):""]);
+    (r.makes||[]).map(m=>m.brand+(m.from||m.to?" "+(m.from||"")+"-"+(m.to||""):"")).join("، "),(r.cats||[]).map(c=>CAT[c]||c).join("، "),ORIGIN[r.origin]||"",r.avail||"",r.tech||"",ACCOUNT[r.account]||"",CREDIT[r.credit]||"",r.credit_days||"",mapHref(r),r.notes,r.updated_at?r.updated_at.slice(0,10):""]);
   const csv="﻿"+[head].concat(rows).map(x=>x.map(q).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="موردو-الجملة-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
 }
