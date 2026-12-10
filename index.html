@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7">
@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.86);backdrop
 .hin{max-width:720px;margin:0 auto}
 .hrow{display:flex;align-items:center;gap:8px}
 h1{font-size:30px;font-weight:700;margin:0;flex:1;letter-spacing:-.3px;line-height:1.15}
-.hb{position:relative;width:38px;height:38px;border-radius:50%;border:0;background:var(--fill);color:var(--acc-t);display:grid;place-items:center;padding:0}
+.hb{position:relative;width:36px;height:36px;border-radius:50%;border:0;background:var(--fill);color:var(--acc-t);display:grid;place-items:center;padding:0}
 .hb:active{opacity:.6}
 .hb .bd{position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 .hsub{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin:4px 0 10px;min-height:18px}
@@ -38,7 +38,7 @@ h1{font-size:30px;font-weight:700;margin:0;flex:1;letter-spacing:-.3px;line-heig
 .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:17px;height:100%}
 .search input::-webkit-search-cancel-button{display:none}
 .seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
-.seg button{flex:1;border:0;background:transparent;padding:6px 4px;min-height:34px;font-size:15px;border-radius:7px;color:var(--ink);transition:background .15s}
+.seg button{flex:1;min-width:0;border:0;background:transparent;padding:6px 6px;min-height:36px;font-size:15px;border-radius:7px;color:var(--ink);transition:background .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
 .seg.c button.on.yes{color:var(--green)}.seg.c button.on.no{color:var(--red)}.seg.c button.on.wait{color:var(--amber)}
 #tseg{margin-top:10px}
@@ -52,22 +52,21 @@ main{padding:12px 16px 0;max-width:720px;margin:0 auto}
 .note .x{border:0;background:transparent;color:var(--mut);padding:6px;display:grid;place-items:center}
 /* list */
 .list{background:var(--card);border-radius:var(--r);overflow:hidden}
-.row{display:flex;gap:10px;align-items:center;padding:12px 14px 12px 12px;border-bottom:.5px solid var(--sep);cursor:pointer;transition:background .12s}
+.row{display:flex;gap:12px;align-items:center;padding:13px 16px 13px 12px;border-bottom:.5px solid var(--sep);cursor:pointer;transition:background .12s}
 .row:last-child{border-bottom:0}.row:active{background:var(--fill)}
 .rmain{flex:1;min-width:0}
 .rt{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 .rt .br{font-weight:400;color:var(--mut);font-size:15px}
-.rs{font-size:14px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere}
+.rs{font-size:14px;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;position:relative;top:-1px;background:#c7c7cc}
 .dot.agent{background:#7c2d12}.dot.wholesale{background:var(--acc)}.dot.retail{background:#d9a400}
 .rb{font-size:15px;color:var(--ink2);margin-top:4px;overflow-wrap:anywhere}
 .rc{font-size:13px;color:var(--mut);margin-top:2px}
-.rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .cell.act button.p2{color:#fff;background:var(--acc);border-radius:12px;justify-content:center;font-weight:600;margin:4px 0}
 .cell.act button.p2 .ic{color:#fff}
 .row2>.ic{flex:none;color:var(--ink3,#8e8e93)}
 .cell.need{box-shadow:inset 0 0 0 2px var(--red);background:var(--red-s)}
-.seg.pr button{font-size:13px;padding-inline:2px;white-space:nowrap}
 .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--fill);color:var(--ink2);font-weight:500;line-height:1.5}
 .pill.g{background:var(--green-s);color:var(--green)}.pill.r{background:var(--red-s);color:var(--red)}.pill.o{background:var(--amber-s);color:var(--amber)}.pill.a{background:var(--acc-s);color:var(--acc-t)}
 .racts{display:flex;gap:6px;flex:none}
@@ -90,17 +89,18 @@ main{padding:12px 16px 0;max-width:720px;margin:0 auto}
 .shead .hl{justify-self:start}.shead .hr{justify-self:end}
 .hbtn{border:0;background:transparent;color:var(--acc-t);font-size:17px;padding:8px 6px}
 .hbtn.p{font-weight:600}.hbtn:active{opacity:.5}
-.sbody{overflow-y:auto;padding:0 16px 32px;-webkit-overflow-scrolling:touch}
+.sbody{overflow-y:auto;padding:0 16px calc(36px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .saved{font-size:12px;color:var(--mut);text-align:center;min-height:18px;padding-top:2px}
-.gt{font-size:13px;color:var(--mut);margin:22px 16px 7px;font-weight:600}
-.gn{font-size:13px;color:var(--mut);margin:7px 16px 0;line-height:1.5}
+.gt{font-size:13px;color:var(--mut);margin:26px 16px 8px;font-weight:500}
+.gn{font-size:13px;color:var(--mut);margin:8px 16px 0;line-height:1.5}
 .grp{background:var(--card);border-radius:var(--r);overflow:hidden}
-.cell{padding:10px 16px;border-bottom:.5px solid var(--sep)}.cell:last-child{border-bottom:0}
-.cl{font-size:13px;color:var(--mut);margin-bottom:3px}
-.cell .inp{background:transparent;padding:3px 0;border-radius:0;min-height:28px}
+.cell{padding:11px 16px 12px;border-bottom:.5px solid var(--sep)}.cell:last-child{border-bottom:0}
+.cl{font-size:13px;color:var(--mut);margin-bottom:5px}
+.cell .inp{background:transparent;padding:2px 0;border-radius:0;min-height:30px}
+.inp{caret-color:var(--acc)}
 .cell textarea.inp{min-height:84px}
 .cell .seg{margin:2px 0}
-.cell.act{padding:0}.cell.act>button,.cell.act>a{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--acc-t);padding:13px 16px;font-size:17px;text-decoration:none;text-align:start}
+.cell.act{padding:0}.cell.act>button,.cell.act>a{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:transparent;color:var(--acc-t);padding:12px 16px;font-size:17px;text-decoration:none;text-align:start}
 .cell.act>button:active,.cell.act>a:active{background:var(--fill)}
 .cell.act .ic{width:20px;height:20px}
 .cell.act.d>button{color:var(--red)}
@@ -108,11 +108,11 @@ main{padding:12px 16px 0;max-width:720px;margin:0 auto}
 textarea.inp{resize:vertical}
 .row2{display:flex;gap:8px;align-items:center}.row2>*{min-width:0}.row2 .inp{flex:1}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick button{border:0;background:var(--fill);border-radius:999px;padding:6px 14px;min-height:34px;font-size:15px;color:var(--ink)}
+.pick button{border:0;background:var(--fill);border-radius:999px;padding:6px 14px;min-height:36px;font-size:15px;color:var(--ink)}
 .pick button.on{background:var(--acc);color:#fff}
 .pick button.mm{color:var(--acc-t);background:var(--acc-s)}
 .pick button:active{opacity:.7}
-.stars{display:flex;gap:6px}.stars button{border:0;background:var(--fill);border-radius:9px;width:46px;height:40px;font-size:19px;color:#b0b0b5}
+.stars{display:flex;gap:6px}.stars button{flex:1;border:0;background:var(--fill);border-radius:9px;height:40px;font-size:19px;color:#b0b0b5}
 .stars button.on{color:#f5a300}
 .help{font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5}
 .btn{border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--fill);color:var(--acc-t);font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
@@ -120,24 +120,28 @@ textarea.inp{resize:vertical}
 .btn.p{background:var(--acc);color:#fff;font-weight:600}.btn.d{color:var(--red)}.btn.w{width:100%}
 .mk{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:.5px solid var(--sep)}
 .mk b{flex:1;min-width:0;font-size:16px;font-weight:500}
-.mk input{width:74px;flex:none;text-align:center;background:var(--fill);border:0;outline:none;border-radius:9px;padding:9px 4px;font-size:16px}
+.mk input{width:76px;height:40px;flex:none;text-align:center;background:var(--fill);border:0;outline:none;border-radius:10px;padding:0 4px;font-size:16px}
 .mk .ib{width:32px;height:32px}
-.sti{padding:10px 16px;border-bottom:.5px solid var(--sep)}.sti:last-of-type{border-bottom:0}
-.sti .row2{margin-top:4px}
-.sti .inp{background:var(--fill);padding:9px 10px;font-size:16px}
+.sti{padding:12px 16px;border-bottom:.5px solid var(--sep)}.sti:last-of-type{border-bottom:0}
+.sti .row2{margin-top:6px}.sti .row2:first-child{margin-top:0}
+.sti .inp{background:var(--fill);height:40px;padding:0 12px;font-size:16px;border-radius:10px}
 .info{font-size:13px;color:var(--mut);line-height:1.7}
 .warn{background:var(--amber-s);color:var(--amber);border-radius:10px;padding:9px 12px;font-size:14px;margin:8px 0 2px;line-height:1.45}
 .loc{font-size:13px;color:var(--mut);margin-top:4px}
 .ord2{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0}.ord2 span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
 .fold{background:var(--card);border-radius:var(--r);overflow:hidden;margin-top:12px}
+.gt+.fold,.grp+.fold{margin-top:26px}.fold+.fold{margin-top:10px}
 .fold summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 16px;font-size:17px;cursor:pointer}
 .fold summary::-webkit-details-marker{display:none}
 .fold summary span{flex:1}.fold summary em{font-style:normal;font-size:14px;color:var(--mut)}
 .fold summary::after{content:"";width:8px;height:8px;border-inline-end:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-inline-start:4px;transition:transform .2s}
 .fold[open] summary::after{transform:rotate(-135deg)}
 .fold[open] summary{border-bottom:.5px solid var(--sep)}
-.fsec{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--mut)}
-.fsel{width:100%;border:0;background:var(--fill);border-radius:10px;padding:11px 12px;font-size:17px}
+.fsec{margin:22px 16px 8px;font-size:13px;font-weight:500;color:var(--mut)}
+#flb .pick{background:var(--card);border-radius:var(--r);padding:12px}
+#flb .fsel{background:var(--card)}
+#flb>.btn.w{background:var(--card)}
+.fsel{width:100%;border:0;background:var(--fill);border-radius:var(--r);padding:0 14px;height:46px;font-size:17px;color:var(--ink)}
 /* sign in */
 .login{max-width:360px;margin:12vh auto 0;padding:0 24px;text-align:center}
 .login img{width:84px;height:84px;border-radius:19px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
@@ -147,8 +151,21 @@ textarea.inp{resize:vertical}
 .err{color:var(--red);font-size:14px;margin-top:8px}
 .steps{margin:0;padding-inline-start:22px;line-height:2}
 .menu .cell.act{border-radius:0}
-#toast{position:fixed;bottom:96px;left:0;right:0;display:flex;justify-content:center;z-index:40;pointer-events:none}
+#toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;z-index:40;pointer-events:none}
 #toast div{background:rgba(28,28,30,.9);color:#fff;border-radius:14px;padding:11px 18px;font-size:15px;max-width:88%;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* quick actions at the top of a supplier */
+.qa-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 0}
+.qa{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:0;border-radius:var(--r);padding:12px 4px 10px;font-size:12px;font-weight:500;color:var(--acc-t);text-decoration:none;line-height:1.2;text-align:center}
+.qa span{width:38px;height:38px;border-radius:50%;background:var(--acc-s);display:grid;place-items:center}
+.qa .ic{width:20px;height:20px}
+.qa:active{opacity:.6}.qa.off{opacity:.38;pointer-events:none}
+.foot{margin:22px 16px 0;text-align:center}
+/* on a computer the cards open as a centred window instead of a bottom sheet */
+@media (min-width:760px) and (min-height:560px){
+  .scrim{align-items:center}
+  .sheet{border-radius:16px;max-height:86vh;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+  .grab{display:none}.shead{padding-top:12px}
+}
 </style></head><body>
 <div id="app"></div>
 <div id="sheet"></div>
@@ -156,17 +173,17 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-11.3";
+const APP_VERSION="2026-12-11.4";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
 const CAT=Object.fromEntries(CATS);
 const ORIGIN={orig:"أصلي",alt:"تجاري درجة أولى",both:"الاثنين"};
-/* price rating: 1 = much cheaper than the market ... 5 = much dearer. price_rate is the manual first estimate for the whole supplier;
-   price_auto is reserved for the operations app: {lvl:1..5, n:<priced lines>, at:"ISO", by:{orig:{lvl,n},alt:{lvl,n},used:{lvl,n}}}.
+/* price rating: 1 = excellent, 2 = average, 3 = poor. price_rate is the manual first estimate for the whole supplier;
+   price_auto is reserved for the operations app: {lvl:1..3, n:<priced lines>, at:"ISO", by:{orig:{lvl,n},alt:{lvl,n},used:{lvl,n}}}.
    Once it rests on PRICE_MIN_N operations or more it replaces the manual one. */
-const PRICE=[null,"أرخص بكثير","أرخص من السوق","مثل السوق","أغلى من السوق","أغلى بكثير"], PRICE_S=[null,"رخيص جداً","رخيص","سعر السوق","غالٍ","غالٍ جداً"], PRICE_MIN_N=5;
-function priceOf(r){const a=r.price_auto;if(a&&a.lvl>=1&&a.lvl<=5&&(a.n||0)>=PRICE_MIN_N)return {lvl:Math.round(a.lvl),auto:true,n:a.n};const m=+r.price_rate;return m>=1&&m<=5?{lvl:m,auto:false,n:0}:null;}
+const PRICE=[null,"ممتاز","متوسط","سيء"], PRICE_S=[null,"سعر ممتاز","سعر متوسط","سعر سيء"], PRICE_MIN_N=5;
+function priceOf(r){const a=r.price_auto;if(a&&a.lvl>=1&&a.lvl<=3&&(a.n||0)>=PRICE_MIN_N)return {lvl:Math.round(a.lvl),auto:true,n:a.n};const m=+r.price_rate;return m>=1&&m<=3?{lvl:m,auto:false,n:0}:null;}
 const STYPE={agent:"وكيل أساسي",wholesale:"تاجر جملة",retail:"تاجر مفرق"};
 const STYPE_S={agent:"وكيل",wholesale:"جملة",retail:"مفرق"};
 const PL={wait:"طلبنا وننتظر",got:"استلمنا القائمة",no:"رفضوا"};
@@ -265,6 +282,9 @@ const IC={
   send:'<path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l4.5-4.5"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/>',
+  sheet:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>',
+  out:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
   loc:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="7.5"/>'
 };
 const ic=(n,c)=>'<svg class="ic'+(c?" "+c:"")+'" viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>';
@@ -299,7 +319,7 @@ function matches(r){
   if(S.f==="todo"&&r.survey==="done")return false; if(S.f==="done"&&r.survey!=="done")return false; if(S.f==="notype"&&r.stype)return false; if(S.f==="miss"&&!missing(r).length)return false;
   if(S.acc==="acc"&&r.account!=="open")return false; if(S.acc==="credit"&&r.credit!=="yes")return false;
   if(S.pl==="none"&&r.pl)return false; if((S.pl==="wait"||S.pl==="got"||S.pl==="no")&&r.pl!==S.pl)return false; if(S.pl==="due"&&!plDue(r))return false;
-  if(S.pr){const v=priceOf(r);if(S.pr==="none"?v:!v||(S.pr==="low"&&v.lvl>2)||(S.pr==="mid"&&v.lvl!==3)||(S.pr==="high"&&v.lvl<4))return false;}
+  if(S.pr){const v=priceOf(r);if(S.pr==="none"?v:!v||String(v.lvl)!==S.pr)return false;}
   if(S.brand&&!(r.makes||[]).some(m=>m.brand===S.brand))return false; if(S.cat&&!(r.cats||[]).includes(S.cat))return false;
   if(S.q){const q=normName(S.q),qp=normPhone(S.q);const hay=normName([r.name,r.grp,r.branch,r.area,r.notes,(r.staff||[]).map(s=>s.name+" "+s.role).join(" ")].join(" "));
     const ph=(r.phones||[]).concat((r.staff||[]).map(s=>s.phone)).map(normPhone);
@@ -324,7 +344,7 @@ function card(r){
   if(plDue(r)) flags.push('<span class="pill r">⏰ متابعة القائمة</span>');
   if(r.survey!=="done") flags.push('<span class="pill o">لم يُحصر</span>');
   if(mi.length) flags.push('<span class="pill o" title="'+esc(mi.join("، "))+'">ينقصه '+mi.length+'</span>');
-  const pv=priceOf(r); if(pv) flags.push('<span class="pill '+(pv.lvl<=2?"g":pv.lvl>=4?"r":"")+'">'+(pv.auto?"":"")+PRICE_S[pv.lvl]+'</span>');
+  const pv=priceOf(r); if(pv) flags.push('<span class="pill '+(pv.lvl===1?"g":pv.lvl===3?"r":"")+'">'+PRICE_S[pv.lvl]+'</span>');
   if(r.account==="open") flags.push('<span class="pill g">لنا حساب</span>');
   if(r.credit==="yes") flags.push('<span class="pill g">آجل'+(r.credit_days?" "+r.credit_days:"")+'</span>');
   if(r.pl==="got"&&!plDue(r)) flags.push('<span class="pill a">القائمة'+(r.pl_fmt?" · "+esc(PL_FMT[r.pl_fmt]):"")+'</span>'); else if(r.pl==="wait"&&!plDue(r)) flags.push('<span class="pill">ننتظر القائمة</span>'); else if(r.pl==="no") flags.push('<span class="pill">رفضوا القائمة</span>');
@@ -341,10 +361,10 @@ function openFilters(){
   const body=()=>'<div class="fsec">الحصر</div>'+chips("f",[["all","الكل"],["todo","لم يُحصر ("+L.filter(r=>r.survey!=="done").length+")"],["done","تم الحصر"],["miss","ناقص ("+L.filter(r=>missing(r).length).length+")"],["notype","بدون نوع ("+L.filter(r=>!r.stype).length+")"]])
    +'<div class="fsec">الحساب</div>'+chips("acc",[["","الكل"],["acc","لنا حساب"],["credit","يقبل الآجل"]])
    +'<div class="fsec">قائمة الأسعار</div>'+chips("pl",[["","الكل"],["none","لم نطلبها"],["wait","ننتظرها"],["due","متابعة مستحقة"],["got","استلمناها"],["no","رفضوا"]])
-   +'<div class="fsec">الأسعار</div>'+chips("pr",[["","الكل"],["low","رخيص"],["mid","سعر السوق"],["high","غالٍ"],["none","بدون تقييم ("+L.filter(r=>!priceOf(r)).length+")"]])
+   +'<div class="fsec">الأسعار</div>'+chips("pr",[["","الكل"],["1","ممتاز"],["2","متوسط"],["3","سيء"],["none","بدون تقييم ("+L.filter(r=>!priceOf(r)).length+")"]])
    +'<div class="fsec">الماركة</div><select class="fsel" data-fs="brand"><option value="">كل الماركات</option>'+bs.map(b=>'<option'+(S.brand===b?' selected':'')+'>'+esc(b)+'</option>').join("")+'</select>'
    +'<div class="fsec">الفئة</div><select class="fsel" data-fs="cat"><option value="">كل الفئات</option>'+CATS.map(([k,t])=>'<option value="'+k+'"'+(S.cat===k?' selected':'')+'>'+t+'</option>').join("")+'</select>'
-   +'<div class="fsec">الترتيب</div><select class="fsel" data-fs="sort">'+[["todo","غير المحصور أولاً"],["near","الأقرب لي"],["cheap","الأرخص أولاً"],["recent","آخر تعديل"],["name","الاسم"]].map(([k,t])=>'<option value="'+k+'"'+(S.sort===k?' selected':'')+'>'+t+'</option>').join("")+'</select>'
+   +'<div class="fsec">الترتيب</div><select class="fsel" data-fs="sort">'+[["todo","غير المحصور أولاً"],["near","الأقرب لي"],["cheap","الأفضل سعراً أولاً"],["recent","آخر تعديل"],["name","الاسم"]].map(([k,t])=>'<option value="'+k+'"'+(S.sort===k?' selected':'')+'>'+t+'</option>').join("")+'</select>'
    +'<button class="btn w" style="margin-top:22px" id="fl-reset">إعادة ضبط الفلاتر</button>';
   openSheet("الفلاتر",'<div id="flb">'+body()+'</div>',root=>{
     const redraw=()=>{$("#flb").innerHTML=body();render();};
@@ -449,7 +469,7 @@ const act=(attrs,icon,t,cls)=>'<div class="cell act'+(cls?" "+cls:"")+'"><button
 const fold=(id,t,b,badge,def)=>{const o=S.open[id]!=null?S.open[id]:def;return '<details class="fold" data-fold="'+id+'"'+(o?" open":"")+'><summary><span>'+t+'</span>'+(badge?'<em>'+badge+'</em>':'')+'</summary>'+b+'</details>';};
 function plHTML(r){
   const di=(f,l)=>cell(l,'<input class="inp" type="date" dir="ltr" data-f="'+f+'" value="'+esc(r[f]||"")+'">');
-  let h=cell("",seg("pl",[["wait","ننتظر الرد","wait"],["got","استلمنا القائمة","yes"],["no","رفضوا","no"]],"c"));
+  let h=cell("",seg("pl",[["wait","ننتظر الرد","wait"],["got","استلمناها","yes"],["no","رفضوا","no"]],"c"));
   if(r.pl==="wait") h+=di("pl_req","تاريخ الطلب")+di("pl_due","موعد المتابعة (سنذكّرك به)");
   if(r.pl==="got") h+=di("pl_got","تاريخ الاستلام")+cell("الصيغة",seg("pl_fmt",[["xls","إكسل"],["pdf","PDF"],["other","أخرى"]]));
   if(r.pl) h+=cell("ملاحظة",'<input class="inp" data-f="pl_note" value="'+esc(r.pl_note||"")+'" placeholder="أين حفظتها، سبب الرفض، شرط التفاوض…">');
@@ -470,19 +490,31 @@ function seedHTML(s){
   if(s.body_pct!=null) L.push("التخصص في البيانات: "+(s.body_pct>=65?"يميل للبودي":s.body_pct<=35?"يميل للميكانيك والكهرباء":"مختلط")+" ("+s.body_pct+"% بودي)");
   return fold("seed","من بيانات المشتريات",'<div class="cell"><div class="info">'+L.join("<br>")+'</div><div class="help">'+esc(s.from||"")+'. تحقق منها في الزيارة واعتمدها في الحقول أعلاه.</div></div>',"",false);
 }
+/* quick actions of a saved supplier, like the top of an iPhone contact card */
+function heroHTML(r){
+  if(S.isNew) return "";
+  const ph=(r.phones||[]).map(normPhone).filter(Boolean)[0], w=ph&&waNum(ph), saved=vSaved().has(r.id);
+  const t=(tag,attrs,icon,label,off)=>'<'+tag+' class="qa'+(off?' off':'')+'" '+attrs+'><span>'+ic(icon)+'</span>'+label+'</'+tag+'>';
+  return '<div class="qa-row">'
+    +t("a",ph?'href="tel:'+esc(ph)+'"':'',"phone","اتصال",!ph)
+    +t("a",w?'href="https://wa.me/'+w+'" target="_blank" rel="noopener"':'',"chat","واتساب",!w)
+    +t("a",'href="'+esc(mapHref(r))+'" target="_blank" rel="noopener"',"pin","الخريطة",false)
+    +t("button",'data-vcf="1"',"user",saved?"في جهاتي ✓":"حفظ في جهاتي",!ph)
+    +'</div>';
+}
 const visB=(b,sel)=>{const q=normName(S.bq||"");return q?normName(b).includes(q):(S.allb||sel.has(b)||TOPB.includes(b));};
 function drawEd(){
   const r=S.cur, ed=$("#ed"); if(!r||!ed) return; const sb_=$("#sb"), y=sb_?sb_.scrollTop:0;
   let h='<div class="saved" id="saved"></div>';
   /* 1. who: type, name, phones */
-  h+=sec("",cell("نوع المورد",seg("stype",[["agent","وكيل أساسي"],["wholesale","تاجر جملة"],["retail","تاجر مفرق"]]))
+  h+=heroHTML(r);
+  h+=sec(S.isNew?"":"البيانات الأساسية",cell("نوع المورد",seg("stype",[["agent","وكيل أساسي"],["wholesale","تاجر جملة"],["retail","تاجر مفرق"]]))
     +cell("اسم المنشأة",'<input class="inp" data-f="name" value="'+esc(r.name)+'" placeholder="اسم المنشأة" autocomplete="off"><div id="dupn"></div>')
     +cell("المنطقة / الشارع",'<input class="inp" data-f="area" value="'+esc(r.area||"")+'" placeholder="مثال: الصناعية الجديدة">')
     +((r.phones&&r.phones.length)?r.phones:[""]).map((p,i)=>'<div class="cell"><div class="cl">'+(i?"جوال آخر":"رقم الجوال")+'</div><div class="row2"><input class="inp" type="tel" dir="ltr" data-ph="'+i+'" value="'+esc(p)+'" placeholder="05xxxxxxxx">'
       +(normPhone(p)?'<a class="ib" href="tel:'+esc(normPhone(p))+'" aria-label="اتصال">'+ic("phone")+'</a>':'')+(waNum(p)?'<a class="ib" target="_blank" rel="noopener" href="https://wa.me/'+waNum(p)+'" aria-label="واتساب">'+ic("chat")+'</a>':'')
       +'<button class="ib d" data-delph="'+i+'" aria-label="حذف الرقم">'+ic("trash")+'</button></div></div>').join("")
-    +'<div id="dupw" style="padding:0 16px"></div>'+act('data-addph="1"',"plus","إضافة رقم جوال")
-    +act('data-vcf="1"',"user",vSaved().has(r.id)?"حفظ في جهاتي مرة أخرى":"حفظ في جهاتي"));
+    +'<div id="dupw" style="padding:0 16px"></div>'+act('data-addph="1"',"plus","إضافة رقم جوال"));
   h+=introHTML(r);
   /* 2. brands and years */
   const sel=new Set((r.makes||[]).map(m=>m.brand)), extra=[...sel].filter(b=>!BRANDS.includes(b)), yr=new Date().getFullYear()+1;
@@ -494,13 +526,7 @@ function drawEd(){
   /* 3. parts */
   const cs=new Set(r.cats||[]);
   h+=sec("تخصص القطع",cell("الفئات (اختر كل ما ينطبق)",'<div class="pick" data-pick="cats">'+CATS.map(([k,t])=>'<button data-v="'+k+'" class="'+(cs.has(k)?"on":"")+'">'+t+'</button>').join("")+'</div>')
-    +cell("نوع القطع",r.stype==="agent"?'<div class="help" style="margin:0">وكيل أساسي: قطعه أصلية دائماً</div>':seg("origin",[["orig","أصلي"],["alt","تجاري درجة أولى"],["both","الاثنين"]])));
-  /* 3b. price rating */
-  const pv=priceOf(r), au=r.price_auto&&r.price_auto.lvl?r.price_auto:null;
-  h+=sec("تقييم الأسعار",cell("مقارنة بأسعار السوق (تقييمك المبدئي)",'<div class="seg c pr" data-prate="1">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(i<=2?"yes":i>=4?"no":"")+(+r.price_rate===i?" on":"")+'">'+PRICE_S[i]+'</button>').join("")+'</div>'),
-    pv&&pv.auto?"المعتمد الآن: «"+PRICE[pv.lvl]+"» محسوب تلقائياً من "+pv.n+" عملية. تقييمك اليدوي يبقى محفوظاً للرجوع إليه."
-    :au?"التقييم التلقائي من العمليات: «"+PRICE[Math.round(au.lvl)]+"» من "+(au.n||0)+" عملية، ويُعتمد بعد "+PRICE_MIN_N+" عمليات."
-    :"تقييم مبدئي للمورد كله. لاحقاً يُحسب تلقائياً من عمليات الشراء ويحل محله.");
+    +cell("نوع القطع",r.stype==="agent"?'<div class="help" style="margin:0">وكيل أساسي: قطعه أصلية دائماً</div>':seg("origin",[["orig","أصلي"],["alt","درجة أولى"],["both","الاثنين"]])));
   /* 4. location */
   const hasLoc=r.lat!=null&&r.lng!=null;
   h+=sec("الموقع",act('data-loc="1"',"loc",hasLoc?"تحديث الموقع من مكاني الآن":"التقط موقعي الآن")+'<div class="cell act"><a target="_blank" rel="noopener" href="'+esc(mapHref(r))+'">'+ic("pin")+'فتح في الخريطة</a></div>'
@@ -519,10 +545,16 @@ function drawEd(){
   h+=fold("staff","الموظفون",st+act('data-addst="1"',"plus","إضافة موظف"),(r.staff||[]).length||"",(r.staff||[]).length>0);
   h+=brHTML(r);
   h+=fold("notes","ملاحظات",'<div class="cell"><textarea class="inp" data-f="notes" placeholder="أسعاره، سرعة توفيره، أوقات الدوام، أي شيء يهمك">'+esc(r.notes||"")+'</textarea></div>',"",!!r.notes);
-  h+=sec("الحصر",cell("",seg("survey",[["todo","لم يُحصر بعد"],["done","تم الحصر ✓"]],"c")));
   h+=seedHTML(r.seed);
-  h+='<div class="info" style="margin:18px 0 0;text-align:center">'+(r.updated_at?'آخر تعديل '+esc(new Date(r.updated_at).toLocaleString("ar-u-ca-gregory-nu-latn"))+(r.updated_by?' · '+esc(r.updated_by):''):'')+'</div>'
-    +(S.isNew?'':'<div class="grp" style="margin-top:14px"><div class="cell act d"><button data-del="1">'+ic("trash")+'حذف المورد</button></div></div>');
+  h+=sec("الحصر",cell("",seg("survey",[["todo","لم يُحصر بعد"],["done","تم الحصر ✓"]],"c")));
+  /* price rating, last: a first judgement now, replaced by the operations app once it has enough priced lines */
+  const pv=priceOf(r), au=r.price_auto&&r.price_auto.lvl?r.price_auto:null;
+  h+=sec("تقييم الأسعار",cell("",'<div class="seg c" data-prate="1">'+[[1,"yes"],[2,""],[3,"no"]].map(([i,c])=>'<button data-v="'+i+'" class="'+c+(+r.price_rate===i?" on":"")+'">'+PRICE[i]+'</button>').join("")+'</div>'),
+    pv&&pv.auto?"المعتمد الآن «"+PRICE[pv.lvl]+"»، محسوب تلقائياً من "+pv.n+" عملية."
+    :au?"من العمليات حتى الآن «"+PRICE[Math.round(au.lvl)]+"» من "+(au.n||0)+" عملية، ويُعتمد بعد "+PRICE_MIN_N+" عمليات."
+    :"تقييمك المبدئي للمورد كله، ويحل محله لاحقاً تقييم تلقائي من عمليات الشراء.");
+  h+='<div class="info foot">'+(r.updated_at?'آخر تعديل '+esc(new Date(r.updated_at).toLocaleString("ar-u-ca-gregory-nu-latn",{dateStyle:"medium",timeStyle:"short"}))+(r.updated_by?' · '+esc(r.updated_by):''):'')+'</div>'
+    +(S.isNew?'':'<div class="grp" style="margin-top:12px"><div class="cell act d"><button data-del="1">'+ic("trash")+'حذف المورد</button></div></div>');
   ed.innerHTML=h; if(sb_) sb_.scrollTop=y; showDups(); markNeed();
   if(!ed._wired){ed._wired=true;wire(ed);ed.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.fold)S.open[d.dataset.fold]=d.open;},true);}
 }
@@ -602,9 +634,9 @@ function installSteps(){
   });
 }
 function openMenu(){
-  openSheet("المزيد",'<div class="menu"><div class="grp" style="margin-top:8px">'+(installed()?'':act('data-m="inst"',"plus","تثبيت التطبيق على هذا الجهاز"))+act('data-m="refresh"',"","تحديث البيانات")+act('data-m="csv"',"","تصدير Excel")+'</div>'
+  openSheet("المزيد",'<div class="menu"><div class="grp" style="margin-top:8px">'+(installed()?'':act('data-m="inst"',"plus","تثبيت التطبيق على هذا الجهاز"))+act('data-m="refresh"',"refresh","تحديث البيانات")+act('data-m="csv"',"sheet","تصدير Excel")+'</div>'
     +'<div class="grp" style="margin-top:16px">'+act('data-m="intro"',"doc","رسالة التعريف والوثائق")+act('data-m="vcfall"',"user","حفظ كل الموردين في جهاتي")+'</div>'
-    +'<div class="grp" style="margin-top:16px">'+act('data-m="out"',"","تسجيل الخروج","d")+'</div><div class="info" style="text-align:center;margin-top:16px">الإصدار '+APP_VERSION+' · '+esc(S.email)+'</div></div>',root=>{
+    +'<div class="grp" style="margin-top:16px">'+act('data-m="out"',"out","تسجيل الخروج","d")+'</div><div class="info" style="text-align:center;margin-top:16px">الإصدار '+APP_VERSION+' · '+esc(S.email)+'</div></div>',root=>{
     root.addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
       if(m==="inst")doInstall(); else if(m==="intro"){closeSheet();openIntroSet();} else if(m==="vcfall"){closeSheet();saveAllContacts();} else if(m==="csv"){closeSheet();exportCsv();} else if(m==="refresh"){closeSheet();toast("جارٍ التحديث…");await load();render();toast("تم التحديث");} else if(m==="out"&&confirm("تسجيل الخروج من تطبيق الموردين؟"))logout();});
   });
@@ -613,7 +645,7 @@ function openMenu(){
 /* ---------- intro: the company's documents + a short message, sent to a supplier in one tap ----------
    The files live in the private "sup-docs" bucket (only signed-in team members can read them) and are copied
    to the device, so sending works inside the market without signal. */
-const INTRO_DEF={msg:"السلام عليكم، أخوك أبو شادي من شركة «بارتك احفظها»، تشرفت بلقائك اليوم.\nأرسل لك بعد هذه الرسالة وثائق الشركة: السجل التجاري، شهادة ضريبة القيمة المضافة، والعنوان الوطني.\nياليت ترسل لنا العروض المتوفرة عندكم PDF أو إكسل، ولكم جزيل الشكر.",docs:[]};
+const INTRO_DEF={msg:"السلام عليكم، أخوك أبو شادي من شركة «بارتك احفظها»، تشرفت بلقائك اليوم.\nمرفق وثائق الشركة.\nياليت ترسل لنا العروض المتوفرة عندكم PDF أو إكسل، ولكم جزيل الشكر.",docs:[]};
 const INK="sup-intro", DCACHE="supdocs-v1"; /* not "sup-…": the service worker clears those on every update */
 let INTRO=Object.assign({},INTRO_DEF,LS.get(INK,{})), DOCS=null, docsBusy=null;
 const docKey=path=>new Request(location.origin+"/__supdoc/"+path);
