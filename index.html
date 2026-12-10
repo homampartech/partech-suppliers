@@ -63,6 +63,8 @@ main{padding:12px 16px 0;max-width:720px;margin:0 auto}
 .rb{font-size:15px;color:var(--ink2);margin-top:4px;overflow-wrap:anywhere}
 .rc{font-size:13px;color:var(--mut);margin-top:2px}
 .rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cell.act button.p2{color:#fff;background:var(--acc);border-radius:12px;justify-content:center;font-weight:600;margin:4px 0}
+.cell.act button.p2 .ic{color:#fff}
 .row2>.ic{flex:none;color:var(--ink3,#8e8e93)}
 .cell.need{box-shadow:inset 0 0 0 2px var(--red);background:var(--red-s)}
 .seg.pr button{font-size:13px;padding-inline:2px;white-space:nowrap}
@@ -154,7 +156,7 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-11.2";
+const APP_VERSION="2026-12-11.3";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -377,7 +379,7 @@ function closeSheet(force){
   if(force!==true&&S.isNew&&S.cur&&basicMissing(S.cur).length){const r=S.cur,typed=(r.name||"").trim()||(r.phones||[]).some(x=>normPhone(x))||(r.makes||[]).length||r.stype;
     if(typed&&!confirm("لن يُحفظ هذا المورد لأن بياناته الأساسية ناقصة:\n"+basicMissing(r).map(x=>"• "+x[1]).join("\n")+"\n\nإغلاق بدون حفظ؟"))return;}
   if(saveT&&S.cur&&!(S.isNew&&basicMissing(S.cur).length)){clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));} /* never lose the last keystrokes when the card is closed quickly */
-  $("#sheet").innerHTML="";document.body.style.overflow="";S.cur=null;S.isNew=false;S.need=false;if(S.loaded)render();}
+  $("#sheet").innerHTML="";document.body.style.overflow="";S.cur=null;S.isNew=false;S.need=false;S.introFor=null;if(S.loaded)render();}
 function dupOf(name,phone,skip){const n=normName(name),p=normPhone(phone);return alive().find(r=>r.id!==skip&&((p.length>=9&&(r.phones||[]).concat((r.staff||[]).map(s=>s.phone)).some(x=>normPhone(x)===p))||(n.length>2&&normName(r.name)===n)));}
 const todayS=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
 const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
@@ -541,7 +543,7 @@ function wire(ed){
     if(t.dataset.my){let v=t.value.trim(); if(/^\d{2}$/.test(v)){const n=+v; v=String(n<=30?2000+n:1900+n);} const n=/^\d{4}$/.test(v)?parseInt(v,10):null; change(x=>{x.makes[+t.dataset.mi][t.dataset.my]=n;},true); return;}if(t.dataset.ph!=null){change(x=>{x.phones[+t.dataset.ph]=normPhone(t.value);},true);if(phoneBad(t.value))toast("رقم الجوال غير مكتمل: يجب أن يكون 10 أرقام");}if(t.dataset.sf==="phone")change(()=>{},true);if(t.dataset.f==="grp"||t.dataset.f==="branch")drawEd();});
   ed.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=S.cur;
     if(b.dataset.done){saveAndClose();return;}
-    if(b.dataset.intro){sendIntro();return;}
+    if(b.dataset.intro){sendIntro(+b.dataset.intro);return;}
     if(b.dataset.vcf){saveContact();return;}
     if(b.dataset.openid){const id=b.dataset.openid;closeSheet();openSup(id);return;}
     if(b.dataset.addbr){ if(blockIfMissing("احفظ هذا المورد أولاً"))return;
@@ -611,7 +613,7 @@ function openMenu(){
 /* ---------- intro: the company's documents + a short message, sent to a supplier in one tap ----------
    The files live in the private "sup-docs" bucket (only signed-in team members can read them) and are copied
    to the device, so sending works inside the market without signal. */
-const INTRO_DEF={msg:"السلام عليكم، أخوك أبو شادي من شركة «بارتك احفظها»، تشرفت بلقائك اليوم.\nمرفق لك وثائق الشركة: السجل التجاري، شهادة ضريبة القيمة المضافة، والعنوان الوطني.",docs:[]};
+const INTRO_DEF={msg:"السلام عليكم، أخوك أبو شادي من شركة «بارتك احفظها»، تشرفت بلقائك اليوم.\nأرسل لك بعد هذه الرسالة وثائق الشركة: السجل التجاري، شهادة ضريبة القيمة المضافة، والعنوان الوطني.\nياليت ترسل لنا العروض المتوفرة عندكم PDF أو إكسل، ولكم جزيل الشكر.",docs:[]};
 const INK="sup-intro", DCACHE="supdocs-v1"; /* not "sup-…": the service worker clears those on every update */
 let INTRO=Object.assign({},INTRO_DEF,LS.get(INK,{})), DOCS=null, docsBusy=null;
 const docKey=path=>new Request(location.origin+"/__supdoc/"+path);
@@ -632,27 +634,38 @@ function loadIntro(){
 const docsReady=()=>!!DOCS&&DOCS.length===(INTRO.docs||[]).length&&DOCS.length>0;
 function introHTML(r){
   const n=(INTRO.docs||[]).length, when=r.intro_at?new Date(r.intro_at).toLocaleDateString("ar-u-ca-gregory-nu-latn",{day:"numeric",month:"numeric",year:"numeric"}):"";
+  if(S.introFor===r.id) /* step 2: the message went first, now the documents (a separate tap: the phone only shares files from a tap) */
+    return sec("التعريف بالشركة",'<div class="cell act"><button data-intro="2" class="p2">'+ic("doc")+'٢. أرسل الوثائق الآن ('+n+')</button></div>'+act('data-intro="1"',"send","١. إعادة إرسال الرسالة"),
+      "أرسلت الرسالة؟ اضغط «أرسل الوثائق الآن» ثم اختر واتساب ونفس المورد.");
   return sec("التعريف بالشركة",act('data-intro="1"',"send",r.intro_at?"إرسال التعريف مرة أخرى":"إرسال التعريف والوثائق"),
-    (when?"أُرسل في "+when+". ":"")+(n?n+" وثائق مع رسالة التعريف. تختار واتساب ثم المورد.":"لم تُضف وثائق بعد: أضفها من ⋯ ← رسالة التعريف والوثائق."));
+    (when?"أُرسل في "+when+". ":"")+(n?"الرسالة أولاً في محادثة المورد، ثم "+n+" وثائق بضغطة ثانية.":"لم تُضف وثائق بعد: أضفها من ⋯ ← رسالة التعريف والوثائق."));
 }
-async function sendIntro(){
+async function sendIntro(step){
   const r=S.cur; if(!r) return;
   if(blockIfMissing("احفظ المورد أولاً")) return;
   const txt=INTRO.msg||"";
-  if(!(INTRO.docs||[]).length){toast("أضف الوثائق أولاً من ⋯ ← رسالة التعريف والوثائق");return;}
+  const mark=()=>{S.introFor=null;if(S.cur&&S.cur.id===r.id)change(x=>{x.intro_at=new Date().toISOString();},true);else{const x=S.list.get(r.id);if(x){x.intro_at=new Date().toISOString();put(x);}}};
+  if(step!==2){
+    /* 1. the message, straight into this supplier's chat */
+    if(!(INTRO.docs||[]).length){toast("أضف الوثائق أولاً من ⋯ ← رسالة التعريف والوثائق");return;}
+    if(!docsReady()&&!docsBusy) loadIntro(); /* get the files ready while WhatsApp is open */
+    const ph=(r.phones||[]).map(normPhone).filter(Boolean)[0], w=ph&&waNum(ph);
+    S.introFor=r.id; drawEd();
+    if(w){ window.open("https://wa.me/"+w+"?text="+encodeURIComponent(txt),"_blank","noopener"); }
+    else if(navigator.share){ try{await navigator.share({text:txt});}catch(e){if(e&&e.name==="AbortError"){S.introFor=null;drawEd();return;}} }
+    else { try{await navigator.clipboard.writeText(txt);toast("نُسخت الرسالة، الصقها في المحادثة");}catch(e){} }
+    return;
+  }
+  /* 2. the documents, without text so nothing is attached as a caption */
   if(!docsReady()){toast(navigator.onLine===false?"الوثائق غير محفوظة على هذا الجهاز بعد. افتح التطبيق مرة وأنت متصل.":"جارٍ تجهيز الوثائق، اضغط مرة أخرى بعد لحظة");if(!docsBusy)loadIntro();return;}
-  try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(()=>{});}catch(e){} /* some apps drop the text when files are shared: it is ready to paste */
-  const done=()=>{if(S.cur&&S.cur.id===r.id)change(x=>{x.intro_at=new Date().toISOString();},true);else{const x=S.list.get(r.id);if(x){x.intro_at=new Date().toISOString();put(x);}}};
   if(navigator.canShare&&navigator.canShare({files:DOCS})){
-    try{await navigator.share({files:DOCS,text:txt});done();toast("أُرسل التعريف ✓");}
+    try{await navigator.share({files:DOCS});mark();toast("أُرسل التعريف ✓");}
     catch(e){if(e&&e.name==="AbortError")return;console.error(e);toast("تعذّر فتح المشاركة: "+(e&&e.message||""));}
     return;
   }
-  /* browsers that cannot share files: download them and open the supplier's chat with the message */
+  /* browsers that cannot share files: download them to drag into the chat that is already open */
   DOCS.forEach((f,i)=>setTimeout(()=>{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);},i*400));
-  const ph=(r.phones||[]).map(normPhone).filter(Boolean)[0], w=ph&&waNum(ph);
-  window.open("https://wa.me/"+(w||"")+"?text="+encodeURIComponent(txt),"_blank","noopener");
-  done(); toast("نُزّلت الوثائق. اسحبها إلى محادثة واتساب التي فُتحت");
+  mark(); toast("نُزّلت الوثائق. اسحبها إلى محادثة واتساب");
 }
 function openIntroSet(){
   const extOf=n=>(String(n).match(/\.[a-z0-9]{2,5}$/i)||[""])[0];
@@ -740,7 +753,7 @@ function exportCsv(){
 
 window.addEventListener("online",()=>{flush();load().then(()=>{if(S.loaded&&!S.cur)render();});});
 window.addEventListener("offline",()=>setSync("off"));
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.loaded){flush();if(!S.cur)load().then(()=>{if(!S.cur)render();});}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.introFor&&S.cur&&S.cur.id===S.introFor){toast("الآن اضغط «أرسل الوثائق الآن»");const b=$('[data-intro="2"]');if(b)b.scrollIntoView({block:"center"});}if(document.visibilityState==="visible"&&S.loaded){flush();if(!S.cur)load().then(()=>{if(!S.cur)render();});}});
 setInterval(()=>{if(Object.keys(queue()).length)flush();},30000);
 if("serviceWorker" in navigator) window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});});
 boot();
