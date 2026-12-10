@@ -173,7 +173,7 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-11.5";
+const APP_VERSION="2026-12-11.6";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -264,7 +264,7 @@ async function start(){
   $("#app").innerHTML='<div class="empty">جارٍ التحميل…</div>';
   const c=LS.get(CK,null); if(c&&c.email&&c.email!==S.email){LS.set(CK,null);} /* another account on this device: never show its cached list */
   if(navigator.onLine!==false){try{const {data,error}=await sb.rpc("is_sup");if(!error&&data===false){$("#app").innerHTML='<div class="empty"><b>حسابك غير مضاف لتطبيق الموردين.</b><br>'+esc(S.email)+'<br><br><button class="btn" id="lo">تسجيل الخروج</button></div>';$("#lo").onclick=logout;return;}}catch(e){}}
-  await load(); S.loaded=true; shell(); render(); loadIntro(); const xb0=LS.get(XBK,[]); loadBrands().then(()=>{xb0.forEach(b=>{if(!XB.some(x=>normName(x)===normName(b)))addBrand(b);});});
+  await load(); S.loaded=true; shell(); render(); loadIntro(); loadBrands().then(()=>{LS.get(XPK,[]).forEach(b=>addBrand(b,true));});
 }
 async function logout(){try{await sb.auth.signOut();}catch(e){} LS.set(CK,null); location.reload();}
 
@@ -503,12 +503,13 @@ function heroHTML(r){
     +'</div>';
 }
 /* brands typed by hand join the list for good: saved in sup_settings("brands") for every device, plus any brand already used on a supplier */
-const XBK="sup-xbrands"; let XB=LS.get(XBK,[]);
+const XBK="sup-xbrands", XPK="sup-xbrands-pending"; let XB=LS.get(XBK,[]);
 function extraBrands(){const known=new Set(BRANDS.map(normName)),out=[],seen=new Set();for(const b of XB.concat(alive().flatMap(r=>(r.makes||[]).map(m=>m.brand)))){const n=normName(b);if(!b||known.has(n)||seen.has(n))continue;seen.add(n);out.push(b);}return out;}
 async function loadBrands(){if(!sb||navigator.onLine===false)return;try{const {data}=await sb.from("sup_settings").select("value").eq("key","brands").maybeSingle();if(data&&Array.isArray(data.value)){XB=data.value;LS.set(XBK,XB);}}catch(e){console.error(e);}}
-async function addBrand(b){if(XB.some(x=>normName(x)===normName(b)))return;XB=XB.concat([b]);LS.set(XBK,XB);
+async function addBrand(b,retry){if(!retry&&XB.some(x=>normName(x)===normName(b)))return;if(!XB.some(x=>normName(x)===normName(b))){XB=XB.concat([b]);LS.set(XBK,XB);}
+  const pend=LS.get(XPK,[]);if(!pend.some(x=>normName(x)===normName(b)))LS.set(XPK,pend.concat([b]));
   try{const {data}=await sb.from("sup_settings").select("value").eq("key","brands").maybeSingle();const cur=data&&Array.isArray(data.value)?data.value:[];const all=cur.concat(XB.filter(x=>!cur.some(c=>normName(c)===normName(x))));
-    const {error}=await sb.from("sup_settings").upsert({key:"brands",value:all,updated_by:S.email,updated_at:new Date().toISOString()});if(error)throw error;XB=all;LS.set(XBK,XB);}catch(e){console.error(e);} /* offline: kept on the device and on the supplier, sent next time */
+    const {error}=await sb.from("sup_settings").upsert({key:"brands",value:all,updated_by:S.email,updated_at:new Date().toISOString()});if(error)throw error;XB=all;LS.set(XBK,XB);LS.set(XPK,LS.get(XPK,[]).filter(x=>!all.some(a=>normName(a)===normName(x))));}catch(e){console.error(e);} /* offline: kept on the device and on the supplier, sent next time */
 }
 const visB=(b,sel)=>{const q=normName(S.bq||"");return q?normName(b).includes(q):(S.allb||sel.has(b)||TOPB.includes(b)||XB.some(x=>normName(x)===normName(b)));};
 function drawEd(){
