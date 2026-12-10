@@ -63,6 +63,7 @@ main{padding:12px 16px 0;max-width:720px;margin:0 auto}
 .rb{font-size:15px;color:var(--ink2);margin-top:4px;overflow-wrap:anywhere}
 .rc{font-size:13px;color:var(--mut);margin-top:2px}
 .rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cell.need{box-shadow:inset 0 0 0 2px var(--red);background:var(--red-s)}
 .seg.pr button{font-size:13px;padding-inline:2px;white-space:nowrap}
 .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--fill);color:var(--ink2);font-weight:500;line-height:1.5}
 .pill.g{background:var(--green-s);color:var(--green)}.pill.r{background:var(--red-s);color:var(--red)}.pill.o{background:var(--amber-s);color:var(--amber)}.pill.a{background:var(--acc-s);color:var(--acc-t)}
@@ -152,7 +153,7 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-10.1";
+const APP_VERSION="2026-12-10.2";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -365,11 +366,14 @@ function openSheet(title,body,mount,right){
 }
 function saveAndClose(){
   const r=S.cur; if(!r) return;
-  if(S.isNew&&!r.name.trim()){toast("اكتب اسم المنشأة");const n=$('[data-f="name"]');if(n)n.focus();return;}
+  if(blockIfMissing("لا يمكن حفظ المورد"))return;
   const m=missing(r); closeSheet(); toast("حُفظ ✓"+(m.length?" · ينقصه: "+m.join("، "):""));
 }
-function closeSheet(){if(saveT&&S.cur&&!(S.isNew&&!S.cur.name.trim())){clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));} /* never lose the last keystrokes when the card is closed quickly */
-  $("#sheet").innerHTML="";document.body.style.overflow="";S.cur=null;S.isNew=false;if(S.loaded)render();}
+function closeSheet(force){
+  if(force!==true&&S.isNew&&S.cur&&basicMissing(S.cur).length){const r=S.cur,typed=(r.name||"").trim()||(r.phones||[]).some(x=>normPhone(x))||(r.makes||[]).length||r.stype;
+    if(typed&&!confirm("لن يُحفظ هذا المورد لأن بياناته الأساسية ناقصة:\n"+basicMissing(r).map(x=>"• "+x[1]).join("\n")+"\n\nإغلاق بدون حفظ؟"))return;}
+  if(saveT&&S.cur&&!(S.isNew&&basicMissing(S.cur).length)){clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));} /* never lose the last keystrokes when the card is closed quickly */
+  $("#sheet").innerHTML="";document.body.style.overflow="";S.cur=null;S.isNew=false;S.need=false;if(S.loaded)render();}
 function dupOf(name,phone,skip){const n=normName(name),p=normPhone(phone);return alive().find(r=>r.id!==skip&&((p.length>=9&&(r.phones||[]).concat((r.staff||[]).map(s=>s.phone)).some(x=>normPhone(x)===p))||(n.length>2&&normName(r.name)===n)));}
 const todayS=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
 const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
@@ -402,6 +406,16 @@ function missing(r){
   const m=[]; if(!r.stype)m.push("النوع"); if(!(r.makes||[]).length)m.push("الماركات"); if(r.stype!=="agent"&&!r.origin)m.push("نوع القطع");
   if(!(r.phones||[]).map(normPhone).filter(Boolean).length)m.push("الجوال"); if(r.lat==null||r.lng==null)m.push("الموقع"); return m;
 }
+/* basic data: a new supplier is not stored, and no supplier is marked surveyed, until all of it is there */
+function basicMissing(r){const m=[];const ph=(r.phones||[]).map(normPhone).filter(Boolean);
+  if(!(r.name||"").trim())m.push(["name","اسم المنشأة"]); if(!r.stype)m.push(["stype","نوع المورد (وكيل / جملة / مفرق)"]);
+  if(!ph.length||ph.some(x=>!/^0\d{9}$/.test(x)))m.push(["phone","رقم جوال صحيح"]); if(!(r.makes||[]).length)m.push(["makes","الماركات"]);
+  if(r.stype!=="agent"&&!r.origin)m.push(["origin","نوع القطع (أصلي / درجة أولى)"]); return m;}
+const NEED_SEL={name:'[data-f="name"]',stype:'[data-seg="stype"]',phone:'[data-ph]',makes:'[data-pick="makes"]',origin:'[data-seg="origin"]'};
+function markNeed(){document.querySelectorAll("#ed .need").forEach(x=>x.classList.remove("need"));if(!S.need||!S.cur)return;
+  basicMissing(S.cur).forEach(([k])=>{const el=$("#ed "+NEED_SEL[k]);const c=el&&el.closest(".cell");if(c)c.classList.add("need");});}
+function blockIfMissing(why){const m=basicMissing(S.cur);if(!m.length)return false;S.need=true;markNeed();
+  const first=$("#ed .need");if(first)first.scrollIntoView({block:"center",behavior:"smooth"});toast((why||"لا يمكن الحفظ")+". أكمل: "+m.map(x=>x[1]).join("، "));return true;}
 const phoneBad=v=>{const p=normPhone(v);return !!p&&!/^0\d{9}$/.test(p);};
 function newSupplier(pre){
   /* no separate quick window: the full form opens straight away. The record is kept only once it has a name, and a supplier added by hand is, by definition, already surveyed. */
@@ -420,7 +434,7 @@ function openSup(id){
   openSheet(esc(r0.name),'<div id="ed"></div>',()=>drawEd(),'<button class="hbtn p" id="sh-save">حفظ</button>');
 }
 let saveT;
-function change(fn,redraw){const r=S.cur;if(!r)return;fn(r);clearTimeout(saveT);const s=$("#saved");if(s)s.textContent="…";saveT=setTimeout(()=>{saveT=null;if(!S.cur||(S.isNew&&!S.cur.name.trim()))return;put(JSON.parse(JSON.stringify(S.cur)));const s2=$("#saved");if(s2)s2.textContent="محفوظ ✓"+(navigator.onLine===false?" على الجهاز":"");},350);if(redraw)drawEd();}
+function change(fn,redraw){const r=S.cur;if(!r)return;fn(r);clearTimeout(saveT);const s=$("#saved");if(s)s.textContent="…";saveT=setTimeout(()=>{saveT=null;if(!S.cur||(S.isNew&&basicMissing(S.cur).length)){const s3=$("#saved");if(s3)s3.textContent=S.isNew?"لم يُحفظ بعد: أكمل البيانات الأساسية":"";return;}put(JSON.parse(JSON.stringify(S.cur)));const s2=$("#saved");if(s2)s2.textContent="محفوظ ✓"+(navigator.onLine===false?" على الجهاز":"");},350);if(redraw)drawEd();}
 function seg(f,opts,cls){const v=S.cur[f]||"";return '<div class="seg'+(cls?" "+cls:"")+'" data-seg="'+f+'">'+opts.map(([k,t,c])=>'<button data-v="'+k+'" class="'+(c||"")+(v===k?" on":"")+'">'+t+'</button>').join("")+'</div>';}
 function starRow(f){const v=S.cur[f]||0;return '<div class="stars" data-star="'+f+'">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(i<=v?"on":"")+'" aria-label="'+i+'">★</button>').join("")+'</div>';}
 const cell=(l,b)=>'<div class="cell">'+(l?'<div class="cl">'+l+'</div>':'')+b+'</div>';
@@ -501,11 +515,11 @@ function drawEd(){
   h+=seedHTML(r.seed);
   h+='<div class="info" style="margin:18px 0 0;text-align:center">'+(r.updated_at?'آخر تعديل '+esc(new Date(r.updated_at).toLocaleString("ar-u-ca-gregory-nu-latn"))+(r.updated_by?' · '+esc(r.updated_by):''):'')+'</div>'
     +(S.isNew?'':'<div class="grp" style="margin-top:14px"><div class="cell act d"><button data-del="1">'+ic("trash")+'حذف المورد</button></div></div>');
-  ed.innerHTML=h; if(sb_) sb_.scrollTop=y; showDups();
+  ed.innerHTML=h; if(sb_) sb_.scrollTop=y; showDups(); markNeed();
   if(!ed._wired){ed._wired=true;wire(ed);ed.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.fold)S.open[d.dataset.fold]=d.open;},true);}
 }
 function wire(ed){
-  ed.addEventListener("input",e=>{const t=e.target,r=S.cur;if(!r)return;
+  ed.addEventListener("input",e=>{const t=e.target,r=S.cur;if(!r)return;if(S.need)setTimeout(markNeed,0);
     if(t.dataset.bs!=null){S.bq=t.value;const sel=new Set((r.makes||[]).map(m=>m.brand));document.querySelectorAll("[data-pick=makes] button[data-v]").forEach(x=>{x.hidden=!visB(x.dataset.v,sel);});return;}
     if(t.dataset.f){const f=t.dataset.f;change(x=>{if(f==="credit_days")x[f]=t.value===""?null:Math.max(0,parseInt(t.value,10)||0);else if(/^pl_(req|due|got)$/.test(f))x[f]=t.value||null;else x[f]=t.value;
       if(f==="map_url"){const p=parseMap(t.value);if(p){x.lat=p.lat;x.lng=p.lng;}}});
@@ -522,13 +536,14 @@ function wire(ed){
   ed.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=S.cur;
     if(b.dataset.done){saveAndClose();return;}
     if(b.dataset.openid){const id=b.dataset.openid;closeSheet();openSup(id);return;}
-    if(b.dataset.addbr){ if(!r.name.trim()){toast("اكتب اسم المنشأة أولاً");const n=$('[data-f="name"]');if(n)n.focus();return;}
+    if(b.dataset.addbr){ if(blockIfMissing("احفظ هذا المورد أولاً"))return;
       const grp=(r.grp||"").trim()||r.name.trim(); change(x=>{x.grp=grp;}); clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));
-      const pre={name:r.name,grp,stype:r.stype,makes:(r.makes||[]).map(m=>({brand:m.brand,from:m.from,to:m.to})),cats:(r.cats||[]).slice(),origin:r.origin}; closeSheet(); newSupplier(pre); return; }
+      const pre={name:r.name,grp,stype:r.stype,makes:(r.makes||[]).map(m=>({brand:m.brand,from:m.from,to:m.to})),cats:(r.cats||[]).slice(),origin:r.origin}; closeSheet(true); newSupplier(pre); return; }
     const rg=b.closest("[data-rng]"); if(rg){const g=RANGES[+b.dataset.i]; S.rng={from:g[1],to:g[2]}; change(x=>{(x.makes||[]).forEach(m=>{m.from=g[1];m.to=g[2];});},true); return;}
     if(b.dataset.allb){S.allb=!S.allb;drawEd();return;} /* before the brand picker: this button sits inside it */
     if(b.closest("[data-prate]")){const v=+b.dataset.v;change(x=>{x.price_rate=+x.price_rate===v?null:v;},true);return;}
-    const sg=b.closest("[data-seg]"); if(sg){const f=sg.dataset.seg,v=b.dataset.v;change(x=>{x[f]=x[f]===v&&f!=="survey"?"":v;if(f==="stype"&&x.stype==="agent")x.origin="orig";if(f==="pl"){const td=todayS();if(x.pl==="wait"){x.pl_req=x.pl_req||td;x.pl_due=x.pl_due||addD(3);}if(x.pl==="got")x.pl_got=x.pl_got||td;if(!x.pl){x.pl_req=null;x.pl_due=null;x.pl_got=null;x.pl_fmt="";}}if(f==="credit"&&x.credit!=="yes"&&x.credit!=="wait")x.credit_days=null;},true);return;}
+    const sg=b.closest("[data-seg]"); if(sg&&sg.dataset.seg==="survey"&&b.dataset.v==="done"&&blockIfMissing("لا يمكن اعتباره محصوراً"))return;
+    if(sg){const f=sg.dataset.seg,v=b.dataset.v;change(x=>{x[f]=x[f]===v&&f!=="survey"?"":v;if(f==="stype"&&x.stype==="agent")x.origin="orig";if(f==="pl"){const td=todayS();if(x.pl==="wait"){x.pl_req=x.pl_req||td;x.pl_due=x.pl_due||addD(3);}if(x.pl==="got")x.pl_got=x.pl_got||td;if(!x.pl){x.pl_req=null;x.pl_due=null;x.pl_got=null;x.pl_fmt="";}}if(f==="credit"&&x.credit!=="yes"&&x.credit!=="wait")x.credit_days=null;},true);return;}
     const sgb=b.closest("[data-segb]"); if(sgb){const f=sgb.dataset.segb,v=b.dataset.v==="1";change(x=>{x[f]=x[f]===v?null:v;},true);return;}
     const st=b.closest("[data-star]"); if(st){const f=st.dataset.star,v=+b.dataset.v;change(x=>{x[f]=x[f]===v?null:v;},true);return;}
     const pk=b.closest("[data-pick]"); if(pk){const v=b.dataset.v;if(pk.dataset.pick==="cats")change(x=>{const s=new Set(x.cats||[]);s.has(v)?s.delete(v):s.add(v);x.cats=CATS.map(c=>c[0]).filter(k=>s.has(k));},true);
