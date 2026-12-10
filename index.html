@@ -173,7 +173,7 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-11.4";
+const APP_VERSION="2026-12-11.5";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -264,7 +264,7 @@ async function start(){
   $("#app").innerHTML='<div class="empty">جارٍ التحميل…</div>';
   const c=LS.get(CK,null); if(c&&c.email&&c.email!==S.email){LS.set(CK,null);} /* another account on this device: never show its cached list */
   if(navigator.onLine!==false){try{const {data,error}=await sb.rpc("is_sup");if(!error&&data===false){$("#app").innerHTML='<div class="empty"><b>حسابك غير مضاف لتطبيق الموردين.</b><br>'+esc(S.email)+'<br><br><button class="btn" id="lo">تسجيل الخروج</button></div>';$("#lo").onclick=logout;return;}}catch(e){}}
-  await load(); S.loaded=true; shell(); render(); loadIntro();
+  await load(); S.loaded=true; shell(); render(); loadIntro(); const xb0=LS.get(XBK,[]); loadBrands().then(()=>{xb0.forEach(b=>{if(!XB.some(x=>normName(x)===normName(b)))addBrand(b);});});
 }
 async function logout(){try{await sb.auth.signOut();}catch(e){} LS.set(CK,null); location.reload();}
 
@@ -356,7 +356,7 @@ function card(r){
    +'<div class="racts">'+(ph?'<a class="ib" href="tel:'+esc(ph)+'" aria-label="اتصال">'+ic("phone")+'</a>':'')+(w?'<a class="ib" href="https://wa.me/'+w+'" target="_blank" rel="noopener" aria-label="واتساب">'+ic("chat")+'</a>':'')+'</div></div>';
 }
 function openFilters(){
-  const L=alive(), bs=[...new Set(L.flatMap(r=>(r.makes||[]).map(m=>m.brand)))].sort((a,b)=>BRANDS.indexOf(a)-BRANDS.indexOf(b));
+  const L=alive(), ord=b=>{const i=BRANDS.indexOf(b);return i<0?999:i;}, bs=[...new Set(L.flatMap(r=>(r.makes||[]).map(m=>m.brand)))].sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b,"ar"));
   const chips=(key,opts)=>'<div class="pick" data-fk="'+key+'">'+opts.map(([k,t])=>'<button data-v="'+k+'" class="'+(S[key]===k?"on":"")+'">'+t+'</button>').join("")+'</div>';
   const body=()=>'<div class="fsec">الحصر</div>'+chips("f",[["all","الكل"],["todo","لم يُحصر ("+L.filter(r=>r.survey!=="done").length+")"],["done","تم الحصر"],["miss","ناقص ("+L.filter(r=>missing(r).length).length+")"],["notype","بدون نوع ("+L.filter(r=>!r.stype).length+")"]])
    +'<div class="fsec">الحساب</div>'+chips("acc",[["","الكل"],["acc","لنا حساب"],["credit","يقبل الآجل"]])
@@ -502,7 +502,15 @@ function heroHTML(r){
     +t("button",'data-vcf="1"',"user",saved?"في جهاتي ✓":"حفظ في جهاتي",!ph)
     +'</div>';
 }
-const visB=(b,sel)=>{const q=normName(S.bq||"");return q?normName(b).includes(q):(S.allb||sel.has(b)||TOPB.includes(b));};
+/* brands typed by hand join the list for good: saved in sup_settings("brands") for every device, plus any brand already used on a supplier */
+const XBK="sup-xbrands"; let XB=LS.get(XBK,[]);
+function extraBrands(){const known=new Set(BRANDS.map(normName)),out=[],seen=new Set();for(const b of XB.concat(alive().flatMap(r=>(r.makes||[]).map(m=>m.brand)))){const n=normName(b);if(!b||known.has(n)||seen.has(n))continue;seen.add(n);out.push(b);}return out;}
+async function loadBrands(){if(!sb||navigator.onLine===false)return;try{const {data}=await sb.from("sup_settings").select("value").eq("key","brands").maybeSingle();if(data&&Array.isArray(data.value)){XB=data.value;LS.set(XBK,XB);}}catch(e){console.error(e);}}
+async function addBrand(b){if(XB.some(x=>normName(x)===normName(b)))return;XB=XB.concat([b]);LS.set(XBK,XB);
+  try{const {data}=await sb.from("sup_settings").select("value").eq("key","brands").maybeSingle();const cur=data&&Array.isArray(data.value)?data.value:[];const all=cur.concat(XB.filter(x=>!cur.some(c=>normName(c)===normName(x))));
+    const {error}=await sb.from("sup_settings").upsert({key:"brands",value:all,updated_by:S.email,updated_at:new Date().toISOString()});if(error)throw error;XB=all;LS.set(XBK,XB);}catch(e){console.error(e);} /* offline: kept on the device and on the supplier, sent next time */
+}
+const visB=(b,sel)=>{const q=normName(S.bq||"");return q?normName(b).includes(q):(S.allb||sel.has(b)||TOPB.includes(b)||XB.some(x=>normName(x)===normName(b)));};
 function drawEd(){
   const r=S.cur, ed=$("#ed"); if(!r||!ed) return; const sb_=$("#sb"), y=sb_?sb_.scrollTop:0;
   let h='<div class="saved" id="saved"></div>';
@@ -517,7 +525,7 @@ function drawEd(){
     +'<div id="dupw" style="padding:0 16px"></div>'+act('data-addph="1"',"plus","إضافة رقم جوال"));
   h+=introHTML(r);
   /* 2. brands and years */
-  const sel=new Set((r.makes||[]).map(m=>m.brand)), extra=[...sel].filter(b=>!BRANDS.includes(b)), yr=new Date().getFullYear()+1;
+  const sel=new Set((r.makes||[]).map(m=>m.brand)), extra=extraBrands(), yr=new Date().getFullYear()+1;
   h+=sec("ماركات السيارات",
     cell("",'<div class="search" style="margin-bottom:10px">'+ic("search")+'<input data-bs="1" type="search" placeholder="ابحث عن ماركة: تويوتا، تسلا، جيلي…" value="'+esc(S.bq||"")+'"></div><div class="pick" data-pick="makes">'+BRANDS.concat(extra).map(b=>'<button data-v="'+esc(b)+'" class="'+(sel.has(b)?"on":"")+'"'+(visB(b,sel)?'':' hidden')+'>'+esc(b)+'</button>').join("")+'<button class="mm" data-allb="1">'+(S.allb?"إخفاء الباقي":"كل الماركات ("+(BRANDS.length+extra.length)+")")+'</button></div>'
       +'<div class="row2" style="margin-top:10px"><input class="inp" id="mk-new" placeholder="ماركة غير موجودة؟ اكتبها"><button class="btn" data-addmk="1">إضافة</button></div>')
@@ -537,6 +545,12 @@ function drawEd(){
     +cell("التعامل الآجل",seg("credit",[["yes","يقبل","yes"],["wait","قيد التفاوض","wait"],["no","لا يقبل","no"]],"c"))
     +(r.credit==="yes"||r.credit==="wait"?cell("مدة الآجل (يوم)",'<input class="inp" type="number" inputmode="numeric" min="0" max="365" data-f="credit_days" value="'+esc(r.credit_days==null?"":r.credit_days)+'" placeholder="مثال: 30">'):'')
     +cell("توافر القطع عنده",starRow("avail")+'<div class="help">1 = نادراً ما يتوفر ما نطلبه · 5 = يتوفر أغلبه</div>'));
+  /* price rating, right under parts availability: a first judgement now, replaced by the operations app once it has enough priced lines */
+  const pv=priceOf(r), au=r.price_auto&&r.price_auto.lvl?r.price_auto:null;
+  h+=sec("تقييم الأسعار",cell("",'<div class="seg c" data-prate="1">'+[[1,"yes"],[2,""],[3,"no"]].map(([i,c])=>'<button data-v="'+i+'" class="'+c+(+r.price_rate===i?" on":"")+'">'+PRICE[i]+'</button>').join("")+'</div>'),
+    pv&&pv.auto?"المعتمد الآن «"+PRICE[pv.lvl]+"»، محسوب تلقائياً من "+pv.n+" عملية."
+    :au?"من العمليات حتى الآن «"+PRICE[Math.round(au.lvl)]+"» من "+(au.n||0)+" عملية، ويُعتمد بعد "+PRICE_MIN_N+" عمليات."
+    :"تقييمك المبدئي للمورد كله، ويحل محله لاحقاً تقييم تلقائي من عمليات الشراء.");
   /* 6. less used: staff, group and branches, notes */
   const st=(r.staff||[]).map((s,i)=>'<div class="sti"><div class="row2"><input class="inp" data-sf="name" data-si="'+i+'" value="'+esc(s.name||"")+'" placeholder="الاسم"><button class="ib d" data-delst="'+i+'" aria-label="حذف">'+ic("trash")+'</button></div>'
       +'<div class="row2"><input class="inp" data-sf="role" data-si="'+i+'" value="'+esc(s.role||"")+'" placeholder="الدور: مالك، مدير، بائع"></div>'
@@ -547,12 +561,6 @@ function drawEd(){
   h+=fold("notes","ملاحظات",'<div class="cell"><textarea class="inp" data-f="notes" placeholder="أسعاره، سرعة توفيره، أوقات الدوام، أي شيء يهمك">'+esc(r.notes||"")+'</textarea></div>',"",!!r.notes);
   h+=seedHTML(r.seed);
   h+=sec("الحصر",cell("",seg("survey",[["todo","لم يُحصر بعد"],["done","تم الحصر ✓"]],"c")));
-  /* price rating, last: a first judgement now, replaced by the operations app once it has enough priced lines */
-  const pv=priceOf(r), au=r.price_auto&&r.price_auto.lvl?r.price_auto:null;
-  h+=sec("تقييم الأسعار",cell("",'<div class="seg c" data-prate="1">'+[[1,"yes"],[2,""],[3,"no"]].map(([i,c])=>'<button data-v="'+i+'" class="'+c+(+r.price_rate===i?" on":"")+'">'+PRICE[i]+'</button>').join("")+'</div>'),
-    pv&&pv.auto?"المعتمد الآن «"+PRICE[pv.lvl]+"»، محسوب تلقائياً من "+pv.n+" عملية."
-    :au?"من العمليات حتى الآن «"+PRICE[Math.round(au.lvl)]+"» من "+(au.n||0)+" عملية، ويُعتمد بعد "+PRICE_MIN_N+" عمليات."
-    :"تقييمك المبدئي للمورد كله، ويحل محله لاحقاً تقييم تلقائي من عمليات الشراء.");
   h+='<div class="info foot">'+(r.updated_at?'آخر تعديل '+esc(new Date(r.updated_at).toLocaleString("ar-u-ca-gregory-nu-latn",{dateStyle:"medium",timeStyle:"short"}))+(r.updated_by?' · '+esc(r.updated_by):''):'')+'</div>'
     +(S.isNew?'':'<div class="grp" style="margin-top:12px"><div class="cell act d"><button data-del="1">'+ic("trash")+'حذف المورد</button></div></div>');
   ed.innerHTML=h; if(sb_) sb_.scrollTop=y; showDups(); markNeed();
@@ -590,7 +598,7 @@ function wire(ed){
     const st=b.closest("[data-star]"); if(st){const f=st.dataset.star,v=+b.dataset.v;change(x=>{x[f]=x[f]===v?null:v;},true);return;}
     const pk=b.closest("[data-pick]"); if(pk){const v=b.dataset.v;if(pk.dataset.pick==="cats")change(x=>{const s=new Set(x.cats||[]);s.has(v)?s.delete(v):s.add(v);x.cats=CATS.map(c=>c[0]).filter(k=>s.has(k));},true);
       else change(x=>{x.makes=x.makes||[];const i=x.makes.findIndex(m=>m.brand===v);if(i>=0)x.makes.splice(i,1);else x.makes.push({brand:v,from:S.rng?S.rng.from:null,to:S.rng?S.rng.to:null});},true);return;}
-    if(b.dataset.addmk){const v=$("#mk-new").value.trim();if(!v)return;change(x=>{x.makes=x.makes||[];if(!x.makes.some(m=>m.brand===v))x.makes.push({brand:v,from:S.rng?S.rng.from:null,to:S.rng?S.rng.to:null});},true);return;}
+    if(b.dataset.addmk){let v=$("#mk-new").value.trim().replace(/\s+/g," ");if(!v)return;const ex=BRANDS.concat(extraBrands()).find(x=>normName(x)===normName(v));if(ex)v=ex;else addBrand(v);change(x=>{x.makes=x.makes||[];if(!x.makes.some(m=>m.brand===v))x.makes.push({brand:v,from:S.rng?S.rng.from:null,to:S.rng?S.rng.to:null});},true);return;}
     if(b.dataset.delmk!=null){change(x=>{x.makes.splice(+b.dataset.delmk,1);},true);return;}
     if(b.dataset.addph){change(x=>{x.phones=(x.phones||[]).concat("");},true);const ins=document.querySelectorAll("[data-ph]");if(ins.length)ins[ins.length-1].focus();return;}
     if(b.dataset.delph!=null){change(x=>{x.phones.splice(+b.dataset.delph,1);},true);return;}
