@@ -63,6 +63,7 @@ main{padding:12px 16px 0;max-width:720px;margin:0 auto}
 .rb{font-size:15px;color:var(--ink2);margin-top:4px;overflow-wrap:anywhere}
 .rc{font-size:13px;color:var(--mut);margin-top:2px}
 .rf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg.pr button{font-size:13px;padding-inline:2px;white-space:nowrap}
 .pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--fill);color:var(--ink2);font-weight:500;line-height:1.5}
 .pill.g{background:var(--green-s);color:var(--green)}.pill.r{background:var(--red-s);color:var(--red)}.pill.o{background:var(--amber-s);color:var(--amber)}.pill.a{background:var(--acc-s);color:var(--acc-t)}
 .racts{display:flex;gap:6px;flex:none}
@@ -151,12 +152,17 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-02.1";
+const APP_VERSION="2026-12-10.1";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
 const CAT=Object.fromEntries(CATS);
 const ORIGIN={orig:"أصلي",alt:"تجاري درجة أولى",both:"الاثنين"};
+/* price rating: 1 = much cheaper than the market ... 5 = much dearer. price_rate is the manual first estimate for the whole supplier;
+   price_auto is reserved for the operations app: {lvl:1..5, n:<priced lines>, at:"ISO", by:{orig:{lvl,n},alt:{lvl,n},used:{lvl,n}}}.
+   Once it rests on PRICE_MIN_N operations or more it replaces the manual one. */
+const PRICE=[null,"أرخص بكثير","أرخص من السوق","مثل السوق","أغلى من السوق","أغلى بكثير"], PRICE_S=[null,"رخيص جداً","رخيص","سعر السوق","غالٍ","غالٍ جداً"], PRICE_MIN_N=5;
+function priceOf(r){const a=r.price_auto;if(a&&a.lvl>=1&&a.lvl<=5&&(a.n||0)>=PRICE_MIN_N)return {lvl:Math.round(a.lvl),auto:true,n:a.n};const m=+r.price_rate;return m>=1&&m<=5?{lvl:m,auto:false,n:0}:null;}
 const STYPE={agent:"وكيل أساسي",wholesale:"تاجر جملة",retail:"تاجر مفرق"};
 const STYPE_S={agent:"وكيل",wholesale:"جملة",retail:"مفرق"};
 const PL={wait:"طلبنا وننتظر",got:"استلمنا القائمة",no:"رفضوا"};
@@ -166,7 +172,7 @@ const PL_FMT={xls:"إكسل",pdf:"PDF",other:"أخرى"};
 const TOPB=["تويوتا","هيونداي","كيا","نيسان","شفروليه","فورد","مرسيدس","بي إم دبليو","لكزس","ميتسوبيشي","مازدا","هوندا","جيلي","شانجان"];
 const ACCOUNT={none:"لا يوجد",opening:"قيد الفتح",open:"مفتوح"};
 const CREDIT={yes:"يقبل الآجل",wait:"قيد التفاوض",no:"لا يقبل الآجل"};
-const COLS=["id","name","stype","phones","staff","area","map_url","lat","lng","makes","cats","origin","avail","tech","account","credit","credit_days","vat","survey","grp","branch","pl","pl_req","pl_due","pl_got","pl_fmt","pl_note","notes","seed","source","deleted","created_by","updated_by","created_at","updated_at"];
+const COLS=["id","name","stype","phones","staff","area","map_url","lat","lng","makes","cats","origin","avail","tech","account","credit","credit_days","vat","survey","grp","branch","pl","pl_req","pl_due","pl_got","pl_fmt","pl_note","price_rate","price_auto","notes","seed","source","deleted","created_by","updated_by","created_at","updated_at"];
 
 const $=(s,r)=>(r||document).querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -178,7 +184,7 @@ const normName=s=>String(s||"").replace(/[ً-ٟـ]/g,"").replace(/[أإآ]/g,"ا
 let toastT; function toast(m){const t=$("#toast");t.innerHTML="<div>"+esc(m)+"</div>";clearTimeout(toastT);toastT=setTimeout(()=>{t.innerHTML="";},2600);}
 
 const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"ptv-auth"}}):null;
-const S={t:"",acc:"",open:{},rng:null,allb:false,bq:"",pl:"",list:new Map(),email:"",q:"",f:"all",brand:"",cat:"",sort:"todo",pos:null,cur:null,loaded:false,net:"local"};
+const S={t:"",acc:"",pr:"",open:{},rng:null,allb:false,bq:"",pl:"",list:new Map(),email:"",q:"",f:"all",brand:"",cat:"",sort:"todo",pos:null,cur:null,loaded:false,net:"local"};
 
 /* ---------- storage: everything is kept on the device first, then sent to the server (works inside the market without signal) ---------- */
 const QK="sup-queue", CK="sup-cache";
@@ -270,7 +276,7 @@ function shell(){
   $("#list").addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest("[data-id]");if(c)openSup(c.dataset.id);});
 }
 const alive=()=>[...S.list.values()].filter(r=>!r.deleted);
-const filtersOn=()=>(S.f!=="all"?1:0)+(S.acc?1:0)+(S.pl?1:0)+(S.brand?1:0)+(S.cat?1:0);
+const filtersOn=()=>(S.f!=="all"?1:0)+(S.acc?1:0)+(S.pl?1:0)+(S.pr?1:0)+(S.brand?1:0)+(S.cat?1:0);
 function render(){
   const L=alive(), cos=new Set(L.map(r=>normName(r.grp||"")||r.id)).size, done=L.filter(r=>r.survey==="done").length, n=filtersOn();
   $("#cnt").textContent=cos+" شركة · "+done+" محصورة";
@@ -286,6 +292,7 @@ function matches(r){
   if(S.f==="todo"&&r.survey==="done")return false; if(S.f==="done"&&r.survey!=="done")return false; if(S.f==="notype"&&r.stype)return false; if(S.f==="miss"&&!missing(r).length)return false;
   if(S.acc==="acc"&&r.account!=="open")return false; if(S.acc==="credit"&&r.credit!=="yes")return false;
   if(S.pl==="none"&&r.pl)return false; if((S.pl==="wait"||S.pl==="got"||S.pl==="no")&&r.pl!==S.pl)return false; if(S.pl==="due"&&!plDue(r))return false;
+  if(S.pr){const v=priceOf(r);if(S.pr==="none"?v:!v||(S.pr==="low"&&v.lvl>2)||(S.pr==="mid"&&v.lvl!==3)||(S.pr==="high"&&v.lvl<4))return false;}
   if(S.brand&&!(r.makes||[]).some(m=>m.brand===S.brand))return false; if(S.cat&&!(r.cats||[]).includes(S.cat))return false;
   if(S.q){const q=normName(S.q),qp=normPhone(S.q);const hay=normName([r.name,r.grp,r.branch,r.area,r.notes,(r.staff||[]).map(s=>s.name+" "+s.role).join(" ")].join(" "));
     const ph=(r.phones||[]).concat((r.staff||[]).map(s=>s.phone)).map(normPhone);
@@ -295,7 +302,7 @@ function matches(r){
 function mapHref(r){if(r.lat!=null&&r.lng!=null)return "https://www.google.com/maps/search/?api=1&query="+r.lat+","+r.lng;if(r.map_url)return r.map_url;return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(r.name+" الرياض");}
 function renderList(){
   let L=alive().filter(matches);
-  const by={todo:(a,b)=>(a.survey==="done")-(b.survey==="done")||String(b.updated_at).localeCompare(String(a.updated_at)),recent:(a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)),name:(a,b)=>a.name.localeCompare(b.name,"ar"),
+  const by={todo:(a,b)=>(a.survey==="done")-(b.survey==="done")||String(b.updated_at).localeCompare(String(a.updated_at)),recent:(a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)),name:(a,b)=>a.name.localeCompare(b.name,"ar"),cheap:(a,b)=>{const x=priceOf(a),y=priceOf(b);return (!x)-(!y)||(x?x.lvl:0)-(y?y.lvl:0)||a.name.localeCompare(b.name,"ar");},
     near:(a,b)=>{const x=dist(a),y=dist(b);return (x==null)-(y==null)||(x||0)-(y||0);}};
   L.sort(by[S.sort]||by.todo);
   $("#list").innerHTML=L.length?'<div class="list">'+L.map(card).join("")+'</div>':'<div class="empty"><b>'+(S.list.size?"لا نتائج مطابقة":"لا يوجد موردون بعد")+'</b>'+(S.list.size?"غيّر البحث أو الفلاتر":"اضغط «مورد جديد» لتبدأ")+'</div>';
@@ -310,6 +317,7 @@ function card(r){
   if(plDue(r)) flags.push('<span class="pill r">⏰ متابعة القائمة</span>');
   if(r.survey!=="done") flags.push('<span class="pill o">لم يُحصر</span>');
   if(mi.length) flags.push('<span class="pill o" title="'+esc(mi.join("، "))+'">ينقصه '+mi.length+'</span>');
+  const pv=priceOf(r); if(pv) flags.push('<span class="pill '+(pv.lvl<=2?"g":pv.lvl>=4?"r":"")+'">'+(pv.auto?"":"")+PRICE_S[pv.lvl]+'</span>');
   if(r.account==="open") flags.push('<span class="pill g">لنا حساب</span>');
   if(r.credit==="yes") flags.push('<span class="pill g">آجل'+(r.credit_days?" "+r.credit_days:"")+'</span>');
   if(r.pl==="got"&&!plDue(r)) flags.push('<span class="pill a">القائمة'+(r.pl_fmt?" · "+esc(PL_FMT[r.pl_fmt]):"")+'</span>'); else if(r.pl==="wait"&&!plDue(r)) flags.push('<span class="pill">ننتظر القائمة</span>'); else if(r.pl==="no") flags.push('<span class="pill">رفضوا القائمة</span>');
@@ -326,14 +334,15 @@ function openFilters(){
   const body=()=>'<div class="fsec">الحصر</div>'+chips("f",[["all","الكل"],["todo","لم يُحصر ("+L.filter(r=>r.survey!=="done").length+")"],["done","تم الحصر"],["miss","ناقص ("+L.filter(r=>missing(r).length).length+")"],["notype","بدون نوع ("+L.filter(r=>!r.stype).length+")"]])
    +'<div class="fsec">الحساب</div>'+chips("acc",[["","الكل"],["acc","لنا حساب"],["credit","يقبل الآجل"]])
    +'<div class="fsec">قائمة الأسعار</div>'+chips("pl",[["","الكل"],["none","لم نطلبها"],["wait","ننتظرها"],["due","متابعة مستحقة"],["got","استلمناها"],["no","رفضوا"]])
+   +'<div class="fsec">الأسعار</div>'+chips("pr",[["","الكل"],["low","رخيص"],["mid","سعر السوق"],["high","غالٍ"],["none","بدون تقييم ("+L.filter(r=>!priceOf(r)).length+")"]])
    +'<div class="fsec">الماركة</div><select class="fsel" data-fs="brand"><option value="">كل الماركات</option>'+bs.map(b=>'<option'+(S.brand===b?' selected':'')+'>'+esc(b)+'</option>').join("")+'</select>'
    +'<div class="fsec">الفئة</div><select class="fsel" data-fs="cat"><option value="">كل الفئات</option>'+CATS.map(([k,t])=>'<option value="'+k+'"'+(S.cat===k?' selected':'')+'>'+t+'</option>').join("")+'</select>'
-   +'<div class="fsec">الترتيب</div><select class="fsel" data-fs="sort">'+[["todo","غير المحصور أولاً"],["near","الأقرب لي"],["recent","آخر تعديل"],["name","الاسم"]].map(([k,t])=>'<option value="'+k+'"'+(S.sort===k?' selected':'')+'>'+t+'</option>').join("")+'</select>'
+   +'<div class="fsec">الترتيب</div><select class="fsel" data-fs="sort">'+[["todo","غير المحصور أولاً"],["near","الأقرب لي"],["cheap","الأرخص أولاً"],["recent","آخر تعديل"],["name","الاسم"]].map(([k,t])=>'<option value="'+k+'"'+(S.sort===k?' selected':'')+'>'+t+'</option>').join("")+'</select>'
    +'<button class="btn w" style="margin-top:22px" id="fl-reset">إعادة ضبط الفلاتر</button>';
   openSheet("الفلاتر",'<div id="flb">'+body()+'</div>',root=>{
     const redraw=()=>{$("#flb").innerHTML=body();render();};
     root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-      if(b.id==="fl-reset"){S.f="all";S.acc="";S.pl="";S.brand="";S.cat="";redraw();return;}
+      if(b.id==="fl-reset"){S.f="all";S.acc="";S.pl="";S.pr="";S.brand="";S.cat="";redraw();return;}
       const pk=b.closest("[data-fk]");if(pk){S[pk.dataset.fk]=b.dataset.v;redraw();}});
     root.addEventListener("change",e=>{const s=e.target.dataset.fs;if(!s)return;S[s]=e.target.value;if(s==="sort"&&S.sort==="near")locate(p=>{S.pos=p;renderList();});render();});
   },'<button class="hbtn p" id="sh-ok">تم</button>');
@@ -396,7 +405,7 @@ function missing(r){
 const phoneBad=v=>{const p=normPhone(v);return !!p&&!/^0\d{9}$/.test(p);};
 function newSupplier(pre){
   /* no separate quick window: the full form opens straight away. The record is kept only once it has a name, and a supplier added by hand is, by definition, already surveyed. */
-  const r={id:uuid(),name:"",stype:"",phones:[],staff:[],area:"",map_url:"",lat:null,lng:null,makes:[],cats:[],origin:"",avail:null,tech:null,account:"",credit:"",credit_days:null,vat:null,grp:"",branch:"",pl:"",pl_req:null,pl_due:null,pl_got:null,pl_fmt:"",pl_note:"",survey:"done",notes:"",seed:null,source:"field",deleted:false,created_by:S.email,created_at:new Date().toISOString()};
+  const r={id:uuid(),name:"",stype:"",phones:[],staff:[],area:"",map_url:"",lat:null,lng:null,makes:[],cats:[],origin:"",avail:null,tech:null,account:"",credit:"",credit_days:null,vat:null,grp:"",branch:"",pl:"",pl_req:null,pl_due:null,pl_got:null,pl_fmt:"",pl_note:"",price_rate:null,price_auto:null,survey:"done",notes:"",seed:null,source:"field",deleted:false,created_by:S.email,created_at:new Date().toISOString()};
   if(pre) Object.assign(r,pre);
   S.cur=r; S.isNew=true; S.bq=""; S.rng=null;
   openSheet(pre?"فرع جديد":"مورد جديد",'<div id="ed"></div>',()=>{drawEd(); const n=$(pre?'[data-f="branch"]':'[data-f="name"]'); if(n)n.focus();
@@ -464,6 +473,12 @@ function drawEd(){
   const cs=new Set(r.cats||[]);
   h+=sec("تخصص القطع",cell("الفئات (اختر كل ما ينطبق)",'<div class="pick" data-pick="cats">'+CATS.map(([k,t])=>'<button data-v="'+k+'" class="'+(cs.has(k)?"on":"")+'">'+t+'</button>').join("")+'</div>')
     +cell("نوع القطع",r.stype==="agent"?'<div class="help" style="margin:0">وكيل أساسي: قطعه أصلية دائماً</div>':seg("origin",[["orig","أصلي"],["alt","تجاري درجة أولى"],["both","الاثنين"]])));
+  /* 3b. price rating */
+  const pv=priceOf(r), au=r.price_auto&&r.price_auto.lvl?r.price_auto:null;
+  h+=sec("تقييم الأسعار",cell("مقارنة بأسعار السوق (تقييمك المبدئي)",'<div class="seg c pr" data-prate="1">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'" class="'+(i<=2?"yes":i>=4?"no":"")+(+r.price_rate===i?" on":"")+'">'+PRICE_S[i]+'</button>').join("")+'</div>'),
+    pv&&pv.auto?"المعتمد الآن: «"+PRICE[pv.lvl]+"» محسوب تلقائياً من "+pv.n+" عملية. تقييمك اليدوي يبقى محفوظاً للرجوع إليه."
+    :au?"التقييم التلقائي من العمليات: «"+PRICE[Math.round(au.lvl)]+"» من "+(au.n||0)+" عملية، ويُعتمد بعد "+PRICE_MIN_N+" عمليات."
+    :"تقييم مبدئي للمورد كله. لاحقاً يُحسب تلقائياً من عمليات الشراء ويحل محله.");
   /* 4. location */
   const hasLoc=r.lat!=null&&r.lng!=null;
   h+=sec("الموقع",act('data-loc="1"',"loc",hasLoc?"تحديث الموقع من مكاني الآن":"التقط موقعي الآن")+'<div class="cell act"><a target="_blank" rel="noopener" href="'+esc(mapHref(r))+'">'+ic("pin")+'فتح في الخريطة</a></div>'
@@ -512,6 +527,7 @@ function wire(ed){
       const pre={name:r.name,grp,stype:r.stype,makes:(r.makes||[]).map(m=>({brand:m.brand,from:m.from,to:m.to})),cats:(r.cats||[]).slice(),origin:r.origin}; closeSheet(); newSupplier(pre); return; }
     const rg=b.closest("[data-rng]"); if(rg){const g=RANGES[+b.dataset.i]; S.rng={from:g[1],to:g[2]}; change(x=>{(x.makes||[]).forEach(m=>{m.from=g[1];m.to=g[2];});},true); return;}
     if(b.dataset.allb){S.allb=!S.allb;drawEd();return;} /* before the brand picker: this button sits inside it */
+    if(b.closest("[data-prate]")){const v=+b.dataset.v;change(x=>{x.price_rate=+x.price_rate===v?null:v;},true);return;}
     const sg=b.closest("[data-seg]"); if(sg){const f=sg.dataset.seg,v=b.dataset.v;change(x=>{x[f]=x[f]===v&&f!=="survey"?"":v;if(f==="stype"&&x.stype==="agent")x.origin="orig";if(f==="pl"){const td=todayS();if(x.pl==="wait"){x.pl_req=x.pl_req||td;x.pl_due=x.pl_due||addD(3);}if(x.pl==="got")x.pl_got=x.pl_got||td;if(!x.pl){x.pl_req=null;x.pl_due=null;x.pl_got=null;x.pl_fmt="";}}if(f==="credit"&&x.credit!=="yes"&&x.credit!=="wait")x.credit_days=null;},true);return;}
     const sgb=b.closest("[data-segb]"); if(sgb){const f=sgb.dataset.segb,v=b.dataset.v==="1";change(x=>{x[f]=x[f]===v?null:v;},true);return;}
     const st=b.closest("[data-star]"); if(st){const f=st.dataset.star,v=+b.dataset.v;change(x=>{x[f]=x[f]===v?null:v;},true);return;}
@@ -570,10 +586,10 @@ function openMenu(){
 
 /* ---------- export ---------- */
 function exportCsv(){
-  const head=["الاسم","المجموعة","الفرع","نوع المورد","الحالة","المنطقة","الأرقام","الموظفون","الماركات","الفئات","نوع القطع","توافر القطع","الحساب","الآجل","مدة الآجل","الموقع","ملاحظات","قائمة الأسعار","تاريخ الطلب","موعد المتابعة","تاريخ الاستلام","صيغة القائمة","ملاحظة القائمة","آخر تعديل"];
+  const head=["الاسم","المجموعة","الفرع","نوع المورد","الحالة","المنطقة","الأرقام","الموظفون","الماركات","الفئات","نوع القطع","توافر القطع","تقييم الأسعار","مصدر التقييم","الحساب","الآجل","مدة الآجل","الموقع","ملاحظات","قائمة الأسعار","تاريخ الطلب","موعد المتابعة","تاريخ الاستلام","صيغة القائمة","ملاحظة القائمة","آخر تعديل"];
   const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   const rows=alive().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(r=>[r.name,r.grp||"",r.branch||"",STYPE[r.stype]||"",r.survey==="done"?"تم الحصر":"لم يُحصر",r.area,(r.phones||[]).join(" / "),(r.staff||[]).map(s=>[s.name,s.role,s.phone].filter(Boolean).join(" - ")).join(" | "),
-    (r.makes||[]).map(m=>m.brand+(yrs(m)?" "+yrs(m):"")).join("، "),(r.cats||[]).map(c=>CAT[c]||c).join("، "),ORIGIN[r.origin]||"",r.avail||"",ACCOUNT[r.account]||"",CREDIT[r.credit]||"",r.credit_days||"",mapHref(r),r.notes,PL[r.pl]||"",r.pl_req||"",r.pl_due||"",r.pl_got||"",PL_FMT[r.pl_fmt]||"",r.pl_note||"",r.updated_at?r.updated_at.slice(0,10):""]);
+    (r.makes||[]).map(m=>m.brand+(yrs(m)?" "+yrs(m):"")).join("، "),(r.cats||[]).map(c=>CAT[c]||c).join("، "),ORIGIN[r.origin]||"",(priceOf(r)?PRICE[priceOf(r).lvl]:""),(priceOf(r)?(priceOf(r).auto?"تلقائي من "+priceOf(r).n+" عملية":"يدوي"):""),r.avail||"",ACCOUNT[r.account]||"",CREDIT[r.credit]||"",r.credit_days||"",mapHref(r),r.notes,PL[r.pl]||"",r.pl_req||"",r.pl_due||"",r.pl_got||"",PL_FMT[r.pl_fmt]||"",r.pl_note||"",r.updated_at?r.updated_at.slice(0,10):""]);
   const csv="﻿"+[head].concat(rows).map(x=>x.map(q).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="موردو-الجملة-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
 }
