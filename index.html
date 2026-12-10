@@ -154,7 +154,7 @@ textarea.inp{resize:vertical}
 <script>
 (function(){
 "use strict";
-const APP_VERSION="2026-12-11.1";
+const APP_VERSION="2026-12-11.2";
 const SUPABASE_URL="https://hcjarrtpnbxjndrfiskk.supabase.co", SUPABASE_KEY="sb_publishable_TCzxlDpYrWsAvtrA2rXO1A_cC1iA7k4";
 const BRANDS=["تويوتا","لكزس","هيونداي","كيا","جينيسيس","نيسان","إنفينيتي","هوندا","مازدا","ميتسوبيشي","إيسوزو","سوزوكي","شفروليه","جي إم سي","كاديلاك","فورد","لينكون","دودج","كرايسلر","جيب","مرسيدس","بي إم دبليو","أودي","فولكس فاجن","لاند روفر","جاكوار","بورش","شانجان","جيلي","شيري","هافال","إم جي","جي إيه سي","بي واي دي","سكودا","رينو","بيجو","جيتور","دايهاتسو","فاو FAW","جريت وول","جاك JAC","فيات","دونج فينج","بنتلي","تانك","فوتون","رولز رويس","بايك","مازيراتي","همر","جي إم سي JMC","فولفو","ماكسيس","ساب","تاتا","سوبارو","لامبورجيني","لوسيد","بويك","هونشي","جايكو","سمارت","سانج يونج","لينك اند كو","فيراري","روكس","أستون مارتن","سيات","ليفان","ZXAUTO","سيتروين","ميركوري","فيكتوري أوتو","إكسيد","سي إم سي","ألفا روميو","تسلا","ساوايست","ماهيندرا","أوبل","ماكلارين","هانجاي","زوتي","أمودا","لوتس","إينيوس","دايو","كايي","بروتون"];
 const CATS=[["body","بودي"],["susp","عفشة (سسبنشن)"],["mech","ميكانيك"],["elec","كهرباء"],["cool","تبريد وتكييف"],["interior","ديكورات داخلية"],["other","أخرى"]];
@@ -261,6 +261,7 @@ const IC={
   search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',
   x:'<path d="M6 6l12 12M18 6L6 18"/>',
   send:'<path d="M21 3L3 10.5l7 2.5 2.5 7L21 3z"/><path d="M10 13l4.5-4.5"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',
   loc:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="7.5"/>'
 };
@@ -478,7 +479,8 @@ function drawEd(){
     +((r.phones&&r.phones.length)?r.phones:[""]).map((p,i)=>'<div class="cell"><div class="cl">'+(i?"جوال آخر":"رقم الجوال")+'</div><div class="row2"><input class="inp" type="tel" dir="ltr" data-ph="'+i+'" value="'+esc(p)+'" placeholder="05xxxxxxxx">'
       +(normPhone(p)?'<a class="ib" href="tel:'+esc(normPhone(p))+'" aria-label="اتصال">'+ic("phone")+'</a>':'')+(waNum(p)?'<a class="ib" target="_blank" rel="noopener" href="https://wa.me/'+waNum(p)+'" aria-label="واتساب">'+ic("chat")+'</a>':'')
       +'<button class="ib d" data-delph="'+i+'" aria-label="حذف الرقم">'+ic("trash")+'</button></div></div>').join("")
-    +'<div id="dupw" style="padding:0 16px"></div>'+act('data-addph="1"',"plus","إضافة رقم جوال"));
+    +'<div id="dupw" style="padding:0 16px"></div>'+act('data-addph="1"',"plus","إضافة رقم جوال")
+    +act('data-vcf="1"',"user",vSaved().has(r.id)?"حفظ في جهاتي مرة أخرى":"حفظ في جهاتي"));
   h+=introHTML(r);
   /* 2. brands and years */
   const sel=new Set((r.makes||[]).map(m=>m.brand)), extra=[...sel].filter(b=>!BRANDS.includes(b)), yr=new Date().getFullYear()+1;
@@ -540,6 +542,7 @@ function wire(ed){
   ed.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=S.cur;
     if(b.dataset.done){saveAndClose();return;}
     if(b.dataset.intro){sendIntro();return;}
+    if(b.dataset.vcf){saveContact();return;}
     if(b.dataset.openid){const id=b.dataset.openid;closeSheet();openSup(id);return;}
     if(b.dataset.addbr){ if(blockIfMissing("احفظ هذا المورد أولاً"))return;
       const grp=(r.grp||"").trim()||r.name.trim(); change(x=>{x.grp=grp;}); clearTimeout(saveT);saveT=null;put(JSON.parse(JSON.stringify(S.cur)));
@@ -598,10 +601,10 @@ function installSteps(){
 }
 function openMenu(){
   openSheet("المزيد",'<div class="menu"><div class="grp" style="margin-top:8px">'+(installed()?'':act('data-m="inst"',"plus","تثبيت التطبيق على هذا الجهاز"))+act('data-m="refresh"',"","تحديث البيانات")+act('data-m="csv"',"","تصدير Excel")+'</div>'
-    +'<div class="grp" style="margin-top:16px">'+act('data-m="intro"',"doc","رسالة التعريف والوثائق")+'</div>'
+    +'<div class="grp" style="margin-top:16px">'+act('data-m="intro"',"doc","رسالة التعريف والوثائق")+act('data-m="vcfall"',"user","حفظ كل الموردين في جهاتي")+'</div>'
     +'<div class="grp" style="margin-top:16px">'+act('data-m="out"',"","تسجيل الخروج","d")+'</div><div class="info" style="text-align:center;margin-top:16px">الإصدار '+APP_VERSION+' · '+esc(S.email)+'</div></div>',root=>{
     root.addEventListener("click",async e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
-      if(m==="inst")doInstall(); else if(m==="intro"){closeSheet();openIntroSet();} else if(m==="csv"){closeSheet();exportCsv();} else if(m==="refresh"){closeSheet();toast("جارٍ التحديث…");await load();render();toast("تم التحديث");} else if(m==="out"&&confirm("تسجيل الخروج من تطبيق الموردين؟"))logout();});
+      if(m==="inst")doInstall(); else if(m==="intro"){closeSheet();openIntroSet();} else if(m==="vcfall"){closeSheet();saveAllContacts();} else if(m==="csv"){closeSheet();exportCsv();} else if(m==="refresh"){closeSheet();toast("جارٍ التحديث…");await load();render();toast("تم التحديث");} else if(m==="out"&&confirm("تسجيل الخروج من تطبيق الموردين؟"))logout();});
   });
 }
 
@@ -682,6 +685,47 @@ function openIntroSet(){
       await save(true); redraw(); toast("رُفعت الوثائق ✓");});
     $("#in-save").onclick=async()=>{if(await save())closeSheet();};
   },'<button class="hbtn p" id="in-save">حفظ</button>');
+}
+
+/* ---------- contacts: a vCard opens the phone's own "new contact" screen with everything filled in ----------
+   A web app cannot write to the contacts directly, so the person confirms with one more tap. Name: "مورد · <facility> · <first staff>". */
+const VK="sup-vcf"; /* ids already sent to the contacts from THIS device, to avoid duplicates in the bulk save */
+const vSaved=()=>new Set(LS.get(VK,[]));
+function vMark(ids){const x=vSaved();ids.forEach(i=>x.add(i));LS.set(VK,[...x]);}
+const vEsc=v=>String(v==null?"":v).replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/([,;])/g,"\\$1");
+const vTel=p=>{const w=waNum(p);return w?"+"+w:normPhone(p);};
+function vName(r){const st=(r.staff||[]).map(x=>(x.name||"").trim()).filter(Boolean)[0];return ["مورد",r.name+(r.branch?" - "+r.branch:""),st].filter(Boolean).join(" · ");}
+function vCard(r){
+  const fn=vName(r), L=["BEGIN:VCARD","VERSION:3.0","N:"+vEsc(fn)+";;;;","FN:"+vEsc(fn),"ORG:"+vEsc(r.grp||r.name)];
+  const seen=new Set();
+  (r.phones||[]).map(normPhone).filter(Boolean).forEach(p=>{if(seen.has(p))return;seen.add(p);L.push("TEL;TYPE=CELL:"+vTel(p));});
+  (r.staff||[]).forEach(x=>{const p=normPhone(x.phone);if(!p||seen.has(p))return;seen.add(p);L.push("TEL;TYPE=WORK:"+vTel(p));});
+  const note=[STYPE[r.stype]||"",(r.makes||[]).map(m=>m.brand).join("، "),r.area||"",(r.staff||[]).filter(x=>x.name).map(x=>x.name+(x.role?" ("+x.role+")":"")+(x.phone?" "+normPhone(x.phone):"")).join(" | ")].filter(Boolean).join("\n");
+  if(note) L.push("NOTE:"+vEsc(note));
+  if(r.lat!=null&&r.lng!=null||r.map_url) L.push("URL:"+vEsc(mapHref(r)));
+  L.push("CATEGORIES:"+vEsc("موردو بارتك"),"END:VCARD");
+  return L.join("\r\n");
+}
+function openVcf(text,fname){
+  const blob=new Blob([text+"\r\n"],{type:"text/vcard;charset=utf-8"}), url=URL.createObjectURL(blob);
+  if(isIOS()){location.href=url;} /* Safari shows the contact card(s) with "Create New Contact" / "Add All Contacts" */
+  else{const a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();} /* Android and computers: the file opens in the contacts app */
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function saveContact(){
+  const r=S.cur; if(!r) return;
+  if(blockIfMissing("احفظ المورد أولاً")) return;
+  vMark([r.id]); openVcf(vCard(r),"مورد.vcf"); drawEd();
+  if(!isIOS()) toast("افتح الملف واضغط «حفظ» لإضافته إلى جهات الاتصال");
+}
+function saveAllContacts(){
+  const all=alive().filter(r=>(r.phones||[]).map(normPhone).some(Boolean)).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  if(!all.length){toast("لا يوجد موردون بأرقام جوال");return;}
+  const done=vSaved(); let list=all.filter(r=>!done.has(r.id));
+  if(!list.length){if(!confirm("حفظت كل الموردين ("+all.length+") من هذا الجهاز من قبل.\nإعادة حفظهم ستكررهم في جهات الاتصال. هل تريد ذلك؟"))return;list=all;}
+  else if(!confirm("سيُضاف "+list.length+" مورداً إلى جهات الاتصال"+(done.size?" (الذين لم تحفظهم من هذا الجهاز بعد)":"")+".\nالأسماء تبدأ بكلمة «مورد». متابعة؟"))return;
+  vMark(list.map(r=>r.id)); openVcf(list.map(vCard).join("\r\n"),"موردو-بارتك.vcf");
+  if(!isIOS()) toast("افتح الملف واختر جهات الاتصال لإضافتهم");
 }
 
 /* ---------- export ---------- */
